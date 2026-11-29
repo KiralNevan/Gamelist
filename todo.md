@@ -1,0 +1,699 @@
+# GameList — Execution TODO
+
+> **What to build:** [`docs/PRD.md`](docs/PRD.md) — v1.2 (MVP + Admin Core + Google Sign-In)
+> **Technical design:** [`docs/architecture.md`](docs/architecture.md) · [`docs/backend.md`](docs/backend.md)
+> **How to work:** [`AGENTS.md`](AGENTS.md)
+> **Strategy:** backend first, frontend last.
+> **Estimated effort:** 67–87 hours (PRD v1.2).
+> **Hard gate:** do not start any `F-*` task until the Phase 8 Backend Gate is fully checked.
+
+---
+
+## Current Focus
+
+- **Phase:** 0 — Foundation
+- **Next task:** `B-06`
+- **Last updated:** 29 November 2026
+
+Update this section after every completed task.
+
+---
+
+## Work Protocol
+
+1. Read `docs/PRD.md`, `docs/architecture.md`, `docs/backend.md`, this file, and `AGENTS.md` before starting work.
+2. Work top to bottom. Do not jump phases.
+3. One task at a time. Finish it before starting another.
+4. Mark `[x]` only after the task's **Done when** criteria pass.
+5. After each task, update **Current Focus** and add a one-line evidence note under the task.
+6. If blocked, add `> BLOCKED: <reason>` under the task and ask the user. Do not skip it.
+7. Do not add features that are not in the PRD. Ask first.
+8. The Backend Gate is mandatory. No catalog UI, library UI, profile UI, or admin UI before it passes.
+9. Never disable auth, authorization, or tests to make progress.
+
+---
+
+## Scope Guardrails
+
+**In scope:** email/password and Google authentication, profile, catalog, personal library, reviews, public profile, statistics, RAWG import, and **Admin Core** (dashboard, game management, user management, review moderation, audit log).
+
+**Out of scope:** social feed/follow/likes, forum, recommendations, user-facing review reports, bulk import from the admin UI, impersonation, permanent user deletion, granular moderator role, admin 2FA, admin analytics, avatar upload, email verification/password reset, manual Google account linking, additional social providers (GitHub/Discord), Steam/IGDB import, CSV export, mobile app, i18n, real-time updates, payments.
+
+If a task seems to require an out-of-scope feature, stop and ask.
+
+---
+
+## Backend Gate
+
+Do not start Phase 9 until every item is checked:
+
+- [ ] PostgreSQL is running; all migrations are applied; test database works.
+- [ ] Better Auth works: email/password register, login, logout, session, banned-user enforcement.
+- [ ] Google sign-in works: new users get a unique username; unverified emails are rejected; existing-account linking fails safely.
+- [ ] Admin role, `requireAdmin()`, and the first-admin bootstrap script work.
+- [ ] 500 RAWG games are imported; search/filter/detail services work.
+- [ ] Library and review services enforce ownership; IDOR tests pass.
+- [ ] Statistics and public-profile services exclude email, private notes, and hidden content.
+- [ ] Admin Core services work: game import/edit/hide, user ban/role, review hide/delete, audit log.
+- [ ] Full backend test suite, typecheck, lint, and build pass.
+- [ ] Demo seed data exists for frontend work.
+- [ ] User has reviewed and approved the gate.
+
+---
+
+# Backend
+
+## Phase 0 — Foundation
+
+- [x] **B-01 — Scaffold the Next.js application.**
+  - Next.js 16.4.6 (16.4 LTS patch), App Router, TypeScript strict, Tailwind, ESLint, `@/*` alias, no `src/` directory.
+  - The project folder name is `GameList` (uppercase); scaffold in a temp folder and copy the contents if `create-next-app` rejects the package name.
+  - Done when: `npm run dev` serves the default page; `npm run typecheck` and `npm run lint` pass.
+  - Evidence: Next 16.4.6 + React 19.3.0; default page returned HTTP 200; `typecheck` and `lint` pass. `typecheck` script added.
+
+- [x] **B-02 — Install backend dependencies.**
+  - Runtime: `@prisma/client`, `@prisma/adapter-pg`, `better-auth`, `zod`, `server-only`, `dotenv`.
+  - Dev: `prisma`, `tsx`, `vitest`, `@vitejs/plugin-react`, `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `prettier`, `prettier-plugin-tailwindcss`.
+  - Done when: install completes without peer-dependency errors; `package.json` scripts are present.
+  - Evidence: Prisma 7.10.1, Better Auth 1.7.29; `npm audit` 0 vulnerabilities after pinning `effect@3.22.5` via `overrides` (Prisma pins vulnerable 3.20.0). Do not run `npm audit fix --force`; it would downgrade Prisma.
+
+- [x] **B-03 — PostgreSQL via Docker Compose.**
+  - `postgres:17-alpine`, named volume, healthcheck, Adminer.
+  - `docker/postgres/init.sql` creates `gamelist_test`.
+  - `.env.example` with `DATABASE_URL`, `TEST_DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RAWG_API_KEY`.
+  - Done when: `docker compose ps` shows healthy; both databases are reachable.
+  - Evidence: `gamelist-db-1` healthy; host `5433` → container `5432`; Adminer host `8082`; `gamelist` and `gamelist_test` exist. Host ports `5432`/`8080` belong to other projects and were left untouched.
+
+- [x] **B-04 — Prisma 7 setup.**
+  - `prisma.config.ts` with `dotenv/config`, schema path, migrations path, datasource URL.
+  - `prisma-client` generator with output `generated/prisma`.
+  - `lib/db.ts` uses `PrismaPg` and the generated client; guarded by `server-only`.
+  - Done when: `npx prisma generate` succeeds; a trivial query connects to Postgres.
+  - Evidence: `prisma validate` and `prisma generate` pass (Prisma 7.10.1); adapter query `SELECT 1` returned `[{ ok: 1 }]` against host `5433`.
+
+- [x] **B-05 — Environment validation and scripts.**
+  - `lib/env.ts` validates server env with Zod and fails fast on startup.
+  - Google credentials are optional in development (button hidden) and required in production; `RAWG_API_KEY` is required only for imports.
+  - Scripts: `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `test:watch`, `test:e2e`, `db:up`, `db:migrate`, `db:generate`, `db:studio`, `import:rawg`, `make:admin`.
+  - Done when: missing `DATABASE_URL` produces a clear error; scripts resolve.
+  - Evidence: `lib/validations/env.ts` + `lib/env.ts`; valid `.env` accepted, missing `DATABASE_URL` and production-without-Google rejected. Typecheck/lint pass; Vitest `--passWithNoTests` runs; Playwright dev dependency added.
+
+- [ ] **B-06 — Repository baseline.**
+  - `git init`; create `chore/foundation` before the first commit.
+  - `.gitignore` covers `.env*`, `generated/`, `.next/`, `node_modules/`, `playwright-report/`, `test-results/`.
+  - README skeleton with setup steps.
+  - Prettier + `.prettierrc`; ESLint remains clean.
+  - Done when: first commit exists on a non-default branch; no secrets are staged.
+
+- [ ] **B-07 — Next.js configuration.**
+  - Disable Cache Components for the MVP: `cacheComponents: false`.
+  - `images.remotePatterns` allowlisted for `media.rawg.io` and `lh3.googleusercontent.com`.
+  - Never place secrets under `next.config.ts` `env`; those values are bundled to the client.
+  - Done when: config is documented in README; build passes.
+
+---
+
+## Phase 1 — Data Model
+
+- [ ] **B-10 — Define the full Prisma schema.**
+  - Better Auth core tables: `User`, `Session`, `Account`, `Verification`.
+  - App models: `Game`, `Genre`, `Platform`, `LibraryEntry`, `Review`, `AdminAuditLog`.
+  - `GameStatus` enum: `PLAYING`, `COMPLETED`, `ON_HOLD`, `DROPPED`, `PLAN_TO_PLAY`.
+  - `User`: `username` unique, `bio`, `emailVerified`, `role` (non-null, default `user`; admin plugin), `banned` (default false), `banReason`, `banExpires`.
+  - `Account`: credential and Google provider records managed by Better Auth.
+  - `Game`: `rawgId` unique, `slug` unique, metadata, `isHidden`, `hiddenAt`, `hiddenById`.
+  - `Review`: unique per user+game, `containsSpoilers`, `isHidden`, `hiddenAt`, `hiddenById`, `moderationReason`.
+  - `AdminAuditLog`: actor, action, target, metadata (`@db.JsonB`), IP, user agent, timestamp.
+  - All event timestamps use `@db.Timestamptz(3)`; date-only fields use `@db.Date`; apply to Better Auth tables if the generated schema omits it.
+  - `Review.title` uses `text` + a length check, not `VarChar`.
+  - Add FK indexes for `Session.userId` and `Account.userId`.
+  - Done when: `npx prisma validate` passes.
+
+- [ ] **B-11 — Initial migration and database constraints.**
+  - Run `npx prisma migrate dev --name init`.
+  - Add check constraints: rating 1–10; hours played ≥ 0.
+  - Add length checks: username 3–30; review title ≤ 120; review body 20–5000; notes ≤ 2000; bio ≤ 500.
+  - Normalize email/username to lowercase before persistence; verify uniqueness behavior.
+  - Done when: migration applies cleanly; constraints reject invalid rows.
+
+- [ ] **B-12 — Test database workflow.**
+  - `.env.test` points to `gamelist_test`.
+  - Vitest global setup runs migrations once and cleans tables between tests.
+  - Done when: a trivial integration test can insert and read a row.
+
+- [ ] **B-13 — Seed skeleton.**
+  - `prisma/seed.ts` is idempotent.
+  - Seed genres/platforms only at this stage; demo users/entries/reviews come later.
+  - Done when: `npx prisma db seed` can run twice without duplicates.
+
+- [ ] **B-14 — Schema review.**
+  - Confirm indexes: `Game.name`, `Game.rawgAdded`, `Game.releasedAt`, `Game(isHidden,rawgAdded)`, `LibraryEntry(userId,status)`, `LibraryEntry.gameId`, `Review(gameId,isHidden,createdAt)`, `Review.userId`, `AdminAuditLog(adminId,createdAt)`, `AdminAuditLog(targetType,targetId)`, `AdminAuditLog(createdAt)`, `Session.userId`, `Account.userId`.
+  - Confirm nullable unique `Game.rawgId` intentionally allows multiple NULLs for manually added games.
+  - Done when: `npx prisma migrate status` is clean; schema notes are recorded.
+
+---
+
+## Phase 2 — Authentication Backend
+
+- [ ] **B-20 — Better Auth server configuration.**
+  - Prisma adapter with `provider: "postgresql"`.
+  - Email/password enabled; minimum password length 10.
+  - Google provider enabled when credentials exist; scopes are `openid`, `email`, `profile`.
+  - Account linking disabled for the MVP (email/password accounts are unverified).
+  - Additional fields: `username` (unique; required for email/password, generated for Google), `bio` (optional).
+  - Admin plugin enabled; roles default to `user`/`admin`.
+  - Rate limit enabled; `trustedOrigins` includes localhost and the exact production URL.
+  - `BETTER_AUTH_URL` matches the environment origin.
+  - Done when: `lib/auth.ts` type-checks and Better Auth initializes.
+
+- [ ] **B-21 — Auth route handler.**
+  - `app/api/auth/[...all]/route.ts` exports `GET` and `POST` via `toNextJsHandler(auth)`.
+  - Done when: the auth endpoint responds locally.
+
+- [ ] **B-22 — Server auth helpers.**
+  - `getCurrentUser()`, `requireUser()`, `requireAdmin()` for pages.
+  - `requireUserForAction()`, `requireAdminForAction()` for Server Actions and route handlers.
+  - `requireAdmin()` returns 404 for non-admins; action variants throw generic not-found errors.
+  - Banned users are rejected and their sessions are revoked.
+  - Done when: helpers are covered by tests.
+
+- [ ] **B-23 — Registration, login, logout, and username rules.**
+  - Public registration always creates `user`; role is never accepted from input.
+  - Username is unique, 3–30 chars, letters/numbers/underscore.
+  - Duplicate email/username errors are mapped to safe, user-friendly messages.
+  - Done when: HTTP-level auth tests pass.
+
+- [ ] **B-23A — Google OAuth backend.**
+  - Google Cloud OAuth client (Web), consent screen, scopes `openid`/`email`/`profile`, test users.
+  - Local callback: `http://localhost:3000/api/auth/callback/google`; production callback documented.
+  - `authClient.signIn.social({ provider: "google", callbackURL })` with same-origin validation.
+  - Generate a unique username via a Better Auth user-create hook; reject unverified Google emails.
+  - No automatic account linking; map existing-email/cancel/state errors to safe messages.
+  - Done when: a Google test user can sign in, a username is generated, and failure cases are covered by tests/manual smoke.
+
+- [ ] **B-24 — First-admin bootstrap.**
+  - `scripts/make-admin.ts` promotes an existing user by email.
+  - `npm run make:admin -- --email=...`.
+  - Create a Prisma client inside the script; do not import `lib/db.ts`.
+  - Done when: script is idempotent and refuses unknown emails.
+
+- [ ] **B-25 — Auth integration tests.**
+  - Email/password: register, login, logout, session retrieval.
+  - Google: mocked provider profile, unique username generation, unverified email rejection, existing-email no-auto-link, cancel/error mapping.
+  - Duplicate username/email, weak password.
+  - Non-admin cannot access admin-only helpers.
+  - Banned user cannot sign in (set the flag directly in the test; the admin ban action arrives in Phase 7).
+  - Done when: all tests pass against the test database.
+
+- [ ] **B-26 — Verify Better Auth schema against the plugins.**
+  - Run the Better Auth CLI after enabling the admin plugin and Google provider.
+  - Create a follow-up migration only if fields/tables are missing.
+  - Done when: `prisma migrate status` is clean and auth still works.
+
+- [ ] **B-27 — Auth backend checkpoint.**
+  - Document the auth endpoints, Google callback, helpers, and bootstrap command in `todo.md` notes.
+  - Done when: the user can register/login/logout with password and Google, and promote an admin.
+
+---
+
+## Phase 3 — Catalog Backend
+
+- [ ] **B-30 — RAWG client.**
+  - `lib/rawg/client.ts`: fetch popular games, search, and game detail.
+  - Timeout, retry on 429/5xx, respect `Retry-After`, delay between requests.
+  - `RAWG_API_KEY` stays server-only.
+  - Done when: client calls succeed with a real key; failures are surfaced clearly.
+
+- [ ] **B-31 — RAWG mapper and unit tests.**
+  - `lib/rawg/mapper.ts` normalizes slugs, genres, platforms, images, release date, ratings, popularity, screenshots.
+  - Unit tests use JSON fixtures.
+  - Done when: mapper tests pass.
+
+- [ ] **B-32 — Import CLI.**
+  - `scripts/import-rawg.ts`.
+  - `npm run import:rawg -- --popular=500` and `--query="Hades"`.
+  - Idempotent upsert by `rawgId`; genres/platforms upserted and connected.
+  - Create a Prisma client inside the script; do not import `lib/db.ts` because it is guarded by `server-only`.
+  - Logs progress and a final summary; one failed game does not abort the run.
+  - Done when: a small import runs twice without duplicates.
+
+- [ ] **B-33 — Import 500 popular games.**
+  - Run the full import against the development database.
+  - Verify row counts, duplicate counts, and missing genres/platforms.
+  - Done when: ≥ 500 games exist and the top 100 popular titles are covered.
+
+- [ ] **B-34 — Games query service.**
+  - `lib/services/games.ts`: list/search/filter/sort/pagination, detail by slug.
+  - Sort options: `popular` (`rawgAdded`), `rawg_rating` (`rawgRating`), `newest` (`releasedAt`), `name`.
+  - Public queries always exclude `isHidden: true`.
+  - Search uses `contains` + `mode: "insensitive"`; note pg_trgm as a future optimization.
+  - Explicit `select`/`include`; no N+1 queries.
+  - Done when: service used by tests returns correct results.
+
+- [ ] **B-35 — Query validation.**
+  - Zod schema for `q`, `genre`, `platform`, `sort`, `page`.
+  - Allowed sort values: `popular`, `rawg_rating`, `newest`, `name`.
+  - Invalid values fall back safely or return a validation error.
+  - Done when: schema tests pass.
+
+- [ ] **B-36 — Catalog integration tests.**
+  - Search for a known title; genre/platform filters; each sort option; pagination.
+  - Hidden games are excluded.
+  - Detail returns genres/platforms/screenshots and both community/RAWG ratings.
+  - Done when: all tests pass against the test database.
+
+- [ ] **B-37 — Catalog backend checkpoint.**
+  - Record the import command, row counts, and known data gaps.
+  - Done when: the user can query the catalog via services/tests and Prisma Studio.
+
+---
+
+## Phase 4 — Library Backend
+
+- [ ] **B-40 — Library service.**
+  - `lib/services/library.ts`: get, upsert, delete, toggle favorite.
+  - One entry per user+game; status transitions set dates only when empty.
+  - Notes are private; public queries never select them.
+  - Done when: service functions are implemented and typed.
+
+- [ ] **B-41 — Library validation.**
+  - Status enum, rating 1–10 integer, hours ≥ 0 with one decimal, notes ≤ 2000 chars.
+  - Finish date ≥ start date when both exist.
+  - Done when: Zod schema tests cover valid and invalid cases.
+
+- [ ] **B-42 — Library server actions.**
+  - `lib/actions/library.ts`: save, delete, toggle favorite.
+  - Every action calls `requireUser()` and validates input server-side.
+  - Revalidate `/library`, game detail, and the owner's public profile.
+  - Return a typed result; serialize Decimal/Date values.
+  - Done when: actions type-check and are covered by service-level tests.
+
+- [ ] **B-43 — Ownership and IDOR protection.**
+  - Update/delete use `where: { id, userId }`; count 0 means not found.
+  - No `userId` is ever read from client input.
+  - Done when: IDOR tests pass (user B cannot modify user A's entry).
+
+- [ ] **B-44 — Library integration tests.**
+  - Create, update, delete, unique constraint, validation failures, date rules.
+  - Private notes never appear in public queries.
+  - Done when: all tests pass.
+
+- [ ] **B-45 — Library backend checkpoint.**
+  - Verify via Prisma Studio that entries are correct.
+  - Done when: the user can create/update/delete an entry through services.
+
+---
+
+## Phase 5 — Review Backend
+
+- [ ] **B-50 — Review service.**
+  - `lib/services/reviews.ts`: create, update, delete, list by game, list by user.
+  - One review per user+game; edit goes to the existing review.
+  - Hidden reviews excluded from public lists; authors can see their own hidden review.
+  - Done when: service functions are implemented and typed.
+
+- [ ] **B-51 — Review validation.**
+  - Title ≤ 120 chars; body 20–5000 chars; spoiler boolean.
+  - Done when: schema tests pass.
+
+- [ ] **B-52 — Review server actions.**
+  - `lib/actions/reviews.ts`: create, update, delete.
+  - Require user; verify ownership; revalidate game and profile paths.
+  - Done when: actions type-check and ownership tests pass.
+
+- [ ] **B-53 — Public review queries.**
+  - Paginated 10 per page; newest first; include author name and rating.
+  - Exclude hidden reviews for non-owners.
+  - Done when: query tests cover visibility rules.
+
+- [ ] **B-54 — Review integration tests.**
+  - CRUD, unique constraint, IDOR, validation, spoiler flag, hidden visibility.
+  - Done when: all tests pass.
+
+- [ ] **B-55 — Review backend checkpoint.**
+  - Done when: the user can create/edit/delete a review through services.
+
+---
+
+## Phase 6 — Statistics & Public Profile Backend
+
+- [ ] **B-60 — Statistics service.**
+  - `lib/services/stats.ts`: counts by status, total hours, average rating, rating distribution, top 5 genres, completed this year, favorites.
+  - Only public-safe fields.
+  - Done when: service is implemented and typed.
+
+- [ ] **B-61 — Public profile service.**
+  - `lib/services/profiles.ts`: user by username with explicit select; public library; public reviews.
+  - Never return `email`, `notes`, or session data.
+  - Hidden games/reviews excluded.
+  - Done when: service is implemented and typed.
+
+- [ ] **B-62 — Privacy tests.**
+  - Assert public responses contain no email or notes.
+  - Assert hidden content is excluded.
+  - Done when: tests pass.
+
+- [ ] **B-63 — Stats accuracy tests.**
+  - Seed a known dataset; assert every aggregate.
+  - Done when: tests pass.
+
+- [ ] **B-64 — Serialization for charts.**
+  - Convert Decimal/Date values to plain numbers/strings.
+  - Done when: frontend-safe DTOs are defined.
+
+- [ ] **B-65 — Profile/stats checkpoint.**
+  - Done when: the user can view accurate stats via services/tests.
+
+---
+
+## Phase 7 — Admin Backend (Core Only)
+
+- [ ] **B-70 — Admin role and guards.**
+  - Better Auth admin plugin verified; role values are `user`/`admin`.
+  - `requireAdmin()` used by every admin service/action; non-admins get 404.
+  - Done when: role tests pass.
+
+- [ ] **B-71 — Audit log service.**
+  - `lib/services/audit.ts`: `recordAdminAction()` with action constants.
+  - Records actor, action, target, metadata, IP, user agent.
+  - Insert-only; no private notes or full review bodies.
+  - Done when: audit entries are written for every admin mutation.
+
+- [ ] **B-72 — Admin game service.**
+  - List/search with pagination; single RAWG import; edit metadata; refresh from RAWG; hide/unhide.
+  - Slug immutable; image URLs restricted to allowlisted hosts.
+  - Done when: all game admin operations work and are audited.
+
+- [ ] **B-73 — Admin user service.**
+  - List/search/detail; email visible only in admin detail.
+  - Ban/unban with reason and optional duration; revoke sessions on ban.
+  - Change role; block self-demotion/self-ban and last-admin demotion/ban.
+  - Done when: guards and operations work.
+
+- [ ] **B-74 — Admin review moderation.**
+  - Hide/unhide with reason; permanent delete after confirmation.
+  - Hidden reviews excluded publicly; author sees a badge.
+  - Done when: moderation operations work and are audited.
+
+- [ ] **B-75 — Admin server actions and rate limits.**
+  - `lib/actions/admin/*`: import, edit, hide/unhide, ban/unban, role change, review moderation.
+  - Every action calls `requireAdmin()`, validates with Zod, writes audit.
+  - Rate-limit RAWG search/import per admin.
+  - Done when: actions type-check and are covered by tests.
+
+- [ ] **B-76 — Admin integration tests.**
+  - Non-admin denied; admin allowed; audit entry per mutation.
+  - Last-admin and self-ban/self-demote guards.
+  - Ban enforcement; hidden content filters; no private notes; email visibility.
+  - Done when: all tests pass.
+
+- [ ] **B-77 — Admin bootstrap and smoke test.**
+  - Promote a user via CLI; log in as admin; perform one import and one moderation action.
+  - Done when: the flow works end to end at the service/HTTP level.
+
+- [ ] **B-78 — Admin backend checkpoint.**
+  - Confirm no Plus/Full features were added (no reports, bulk UI, impersonation, user deletion, 2FA, analytics).
+  - Done when: scope is clean and documented.
+
+---
+
+## Phase 8 — Backend Gate
+
+- [ ] **B-80 — Full backend test suite.**
+  - Auth, catalog, library, reviews, stats, profiles, admin, IDOR, roles, privacy.
+  - Done when: `npm run test` is green.
+
+- [ ] **B-81 — Static checks and build.**
+  - `npm run typecheck`, `npm run lint`, `npm run build`.
+  - Done when: all pass with no errors.
+
+- [ ] **B-82 — Security review.**
+  - IDOR, role escalation, secrets, rate limits, hidden content, audit coverage, last-admin guard, no tokens in localStorage, no dangerous HTML.
+  - Next.js audit: no `NEXT_PUBLIC_*` secrets; no secrets in `next.config.ts` `env`; every `"use server"` file calls `requireUserForAction`/`requireAdminForAction`; only the Better Auth route handler exists; `proxy.ts` matcher covers `/library`, `/settings`, `/admin`; no `dangerouslySetInnerHTML`.
+  - Confirm headers/CSP are still scheduled for `F-52` (not silently dropped).
+  - Done when: checklist is documented with evidence and grep output.
+
+- [ ] **B-83 — Demo seed data.**
+  - ≥ 500 games, 2 demo users, entries across statuses, reviews, one admin.
+  - Done when: `npx prisma db seed` is idempotent and demo data is usable.
+
+- [ ] **B-84 — Backend contract notes.**
+  - Record service/action inputs, outputs, error shapes, and auth requirements in this file or a short `docs/backend-notes.md` only if needed.
+  - Done when: frontend work can proceed without re-reading every service.
+
+- [ ] **B-85 — Backend Gate sign-off.**
+  - All Backend Gate checkboxes above are checked.
+  - User approves moving to frontend.
+  - Done when: explicit approval is recorded.
+
+- [ ] **B-86 — Freeze backend scope.**
+  - After the gate, backend changes are limited to bug fixes required by frontend integration.
+  - New backend features require user approval.
+  - Done when: the team agrees to the freeze.
+
+---
+
+# Frontend
+
+> Start only after **B-85** is checked. Follow the same task protocol.
+
+## Phase 9 — Frontend Foundation
+
+- [ ] **F-01 — UI foundation.**
+  - Tailwind theme, shadcn/ui init, typography, colors, dark theme.
+  - Root layout, navbar, footer, user menu.
+  - Done when: layout renders at 360px, 768px, and 1280px.
+
+- [ ] **F-02 — Auth pages.**
+  - `/login`, `/register`, auth client, error states, `next` redirect.
+  - "Continue with Google" button on both pages; safe OAuth error messages; button hidden when Google is not configured.
+  - Done when: register → login → logout works with password and Google in the browser.
+
+- [ ] **F-03 — Settings page.**
+  - Profile form, password change, email read-only, logout.
+  - Done when: changes persist and validation errors are clear.
+
+- [ ] **F-04 — Route protection UX.**
+  - Guest redirects for `/library`, `/settings`; logged-in redirects away from auth pages.
+  - Server-side guards remain the source of truth.
+  - Done when: direct URL access behaves correctly.
+
+- [ ] **F-05 — Base states.**
+  - `loading.tsx`, `error.tsx`, `not-found.tsx`, toast provider.
+  - Done when: forced errors show a usable fallback.
+
+---
+
+## Phase 10 — Catalog Frontend
+
+- [ ] **F-10 — Home page.**
+  - Hero, popular games, recent releases, how-it-works, RAWG attribution.
+  - Done when: data comes from the catalog service.
+
+- [ ] **F-11 — Games browse page.**
+  - Search, genre/platform filters, sorting (Popular, RAWG rating, Newest, Name), pagination, URL state.
+  - Done when: filters combine, the rating source is labeled, and back/forward works.
+
+- [ ] **F-12 — Game detail page.**
+  - Hero, metadata, screenshots, community rating, RAWG rating (labeled separately), library panel.
+  - Done when: add/edit/delete library entry works from this page.
+
+- [ ] **F-13 — Reviews UI on game detail.**
+  - Review list, pagination, create/edit/delete, spoiler toggle.
+  - Done when: owner-only actions are enforced by the server.
+
+- [ ] **F-14 — Catalog polish.**
+  - Loading skeletons, empty states, image sizes, responsive layout.
+  - Done when: no layout shift and no broken images.
+
+---
+
+## Phase 11 — Library Frontend
+
+- [ ] **F-20 — Library page.**
+  - Summary cards, status tabs, search, sorting, grid.
+  - Done when: counts match the backend.
+
+- [ ] **F-21 — Entry editor.**
+  - Dialog form, validation, optimistic status/favorite updates.
+  - Done when: success and failure paths both show feedback.
+
+- [ ] **F-22 — Delete flow.**
+  - Confirmation dialog, toast, list refresh.
+  - Done when: deletion cannot happen by accident.
+
+- [ ] **F-23 — Empty and error states.**
+  - First-entry CTA, no-results state, retry.
+  - Done when: each state is reachable and clear.
+
+- [ ] **F-24 — Library polish.**
+  - Keyboard navigation, focus, mobile layout.
+  - Done when: keyboard-only flow works.
+
+---
+
+## Phase 12 — Profile & Reviews Frontend
+
+- [ ] **F-30 — Public profile header.**
+  - Avatar initials, username, bio, join date, share button.
+  - Done when: metadata/OG tags are present.
+
+- [ ] **F-31 — Profile statistics.**
+  - Stat cards, rating distribution chart, top-genre chart.
+  - Done when: charts match backend numbers.
+
+- [ ] **F-32 — Profile tabs.**
+  - Public library and reviews, pagination, hidden-content rules.
+  - Done when: private notes/email never appear.
+
+- [ ] **F-33 — Review surfaces.**
+  - Review cards on game/profile, edit/delete entry points, spoiler warning.
+  - Done when: author-only actions are hidden for others and blocked by the server.
+
+- [ ] **F-34 — Profile polish.**
+  - Responsive, empty states, share fallback.
+  - Done when: profile is usable at 360px.
+
+---
+
+## Phase 13 — Admin Frontend (Core Only)
+
+- [ ] **F-40 — Admin layout and guard.**
+  - Sidebar, topbar, `requireAdmin()` in layout, `noindex`, admin link only for admins.
+  - Done when: non-admin gets 404; admin sees the console.
+
+- [ ] **F-41 — Admin dashboard.**
+  - Counts, recent audit entries, quick links.
+  - Done when: numbers match the database.
+
+- [ ] **F-42 — Admin games.**
+  - List/search, import one title, edit metadata, refresh, hide/unhide.
+  - Done when: every action shows confirmation/feedback and appears in audit.
+
+- [ ] **F-43 — Admin users.**
+  - List/search/detail, ban/unban, role change with reason.
+  - Done when: last-admin/self guards are visible and enforced.
+
+- [ ] **F-44 — Admin reviews.**
+  - List/search, hide/unhide/delete with reason, hidden filter.
+  - Done when: hidden reviews disappear publicly and the author sees the badge.
+
+- [ ] **F-45 — Admin audit log.**
+  - Filters, pagination, read-only detail.
+  - Done when: every admin mutation is traceable.
+
+- [ ] **F-46 — Admin UX.**
+  - Destructive-action confirmations, required reasons, toasts, empty/error states.
+  - Done when: no destructive action is one-click.
+
+- [ ] **F-47 — Admin frontend checkpoint.**
+  - Confirm no Plus/Full features were added.
+  - Done when: scope is clean.
+
+---
+
+## Phase 14 — Polish, E2E, Deploy
+
+- [ ] **F-50 — Global state polish.**
+  - Loading, empty, error, 404, toast consistency.
+  - Done when: every route has a defined state.
+
+- [ ] **F-51 — Responsive and accessibility audit.**
+  - 360/768/1280, keyboard navigation, contrast, focus, alt text.
+  - Done when: Lighthouse Accessibility ≥ 90.
+
+- [ ] **F-52 — Security headers and CSP.**
+  - Headers, report-only CSP, then enforce; admin noindex confirmed.
+  - Done when: pages load with the enforced policy.
+
+- [ ] **F-53 — E2E user flows.**
+  - Register → browse → add game → rate → review → public profile.
+  - Done when: Playwright passes against a test database.
+
+- [ ] **F-53A — Google OAuth smoke test.**
+  - Manual test with a Google Cloud test user: new user, cancel consent, existing email, banned user.
+  - Record results in the Evidence Log; never commit credentials.
+  - Done when: all four cases behave safely.
+
+- [ ] **F-54 — E2E admin flows.**
+  - Admin import → edit/hide game → hide review → ban user → audit log.
+  - Done when: Playwright passes.
+
+- [ ] **F-55 — CI.**
+  - Postgres service, install, migrate, lint, typecheck, test, build.
+  - Done when: CI is green on a pull request.
+
+- [ ] **F-56 — Deploy.**
+  - Vercel + Neon; env vars; `prisma migrate deploy`; import data; smoke test.
+  - Done when: production register/login/library/review/admin smoke test passes.
+
+- [ ] **F-57 — Final documentation.**
+  - README, screenshots, demo account instructions, known limitations.
+  - Done when: a new developer can run the project from the README.
+
+---
+
+## Post-MVP Optimization Backlog (not MVP)
+
+- [ ] **O-01 — Enable Cache Components selectively.**
+  - Turn on `cacheComponents` and add `use cache`/`cacheLife`/`cacheTag` for public, user-independent surfaces.
+  - Done when: build passes and private/user-specific data stays outside cached functions.
+
+- [ ] **O-02 — Cache public read surfaces.**
+  - Home popular/recent, game detail public metadata, public profile header/stats, optional review list.
+  - Done when: each surface has an explicit TTL/tag and a documented freshness expectation.
+
+- [ ] **O-03 — Invalidation tests.**
+  - Admin hide/unhide, library updates, review changes, and CLI imports invalidate the right tags.
+  - Done when: hidden/private content never appears from a stale cache in tests.
+
+- [ ] **O-04 — Measure before expanding.**
+  - Compare Web Vitals, DB latency, and cache hit rate.
+  - Done when: the cache earns its complexity.
+
+---
+
+## Definition of Done
+
+### Backend task
+
+- Service implemented with typed inputs/outputs.
+- Zod validation at the boundary.
+- Server action (if user-facing) checks auth and ownership/role.
+- Tests added for happy path, validation, and authorization.
+- `npm run typecheck`, `npm run lint`, and relevant tests pass.
+- `todo.md` checkbox and Current Focus updated.
+
+### Frontend task
+
+- Page/component implemented and wired to backend actions/services.
+- Loading, empty, error, and mobile states handled.
+- Keyboard/focus/contrast checked.
+- No secrets or private data in client code.
+- `npm run typecheck`, `npm run lint`, and relevant tests pass.
+- `todo.md` checkbox and Current Focus updated.
+
+### Phase
+
+- All tasks checked.
+- Acceptance criteria verified with evidence.
+- No regressions in earlier phases.
+- User informed of the result and the next phase.
+
+---
+
+## Evidence Log
+
+Add one line per completed task, for example:
+
+```text
+B-01 — done 29 Nov 2026 — npm run dev, typecheck, lint pass.
+```
+
+```
+B-01 — done 29 Nov 2026 — Next 16.4.6 scaffolded; dev page HTTP 200; typecheck/lint pass.
+B-02 — done 29 Nov 2026 — Prisma 7.10.1 + Better Auth 1.7.29 installed; audit 0 via effect override.
+B-03 — done 29 Nov 2026 — Postgres 17 healthy on host 5433; gamelist + gamelist_test created; Adminer on 8082.
+B-04 — done 29 Nov 2026 — Prisma 7.10.1 generate pass; adapter SELECT 1 returned ok.
+B-05 — done 29 Nov 2026 — env schema + scripts; missing DATABASE_URL and production-without-Google rejected; typecheck/lint/test script pass.
+```
