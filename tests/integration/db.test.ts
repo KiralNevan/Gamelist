@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db";
 
 describe("database test setup", () => {
   it("connects, inserts, and reads a row", async () => {
-    const slug = `test-genre-${crypto.randomUUID()}`;
+    const slug = `test-db-genre-${crypto.randomUUID()}`;
 
     const created = await prisma.genre.create({
       data: {

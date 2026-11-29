@@ -130,7 +130,10 @@ export async function getUserReviews(
   options: ReviewListOptions = {},
 ): Promise<ReviewListResult> {
   const { page, pageSize, skip } = pagination(options);
-  const where: Prisma.ReviewWhereInput = { userId };
+  const where: Prisma.ReviewWhereInput = {
+    userId,
+    game: { is: { isHidden: false } },
+  };
 
   if (viewerId !== userId) {
     where.isHidden = false;

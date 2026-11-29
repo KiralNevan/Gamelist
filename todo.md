@@ -11,8 +11,8 @@
 
 ## Current Focus
 
-- **Phase:** 6 — Statistics & Public Profile Backend
-- **Next task:** `B-60`
+- **Phase:** 7 — Admin Backend (Core Only)
+- **Next task:** `B-70`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -373,32 +373,38 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 6 — Statistics & Public Profile Backend
 
-- [ ] **B-60 — Statistics service.**
+- [x] **B-60 — Statistics service.**
   - `lib/services/stats.ts`: counts by status, total hours, average rating, rating distribution, top 5 genres, completed this year, favorites.
   - Only public-safe fields.
   - Done when: service is implemented and typed.
+  - Evidence: stats service excludes hidden games, aggregates visible entries, supports an injectable `now` for year calculations, and returns chart-ready data.
 
-- [ ] **B-61 — Public profile service.**
+- [x] **B-61 — Public profile service.**
   - `lib/services/profiles.ts`: user by username with explicit select; public library; public reviews.
   - Never return `email`, `notes`, or session data.
   - Hidden games/reviews excluded.
   - Done when: service is implemented and typed.
+  - Evidence: profile select is username/name/bio/image/createdAt/id only; public library omits notes and hidden games; reviews reuse the public visibility rules and exclude hidden games.
 
-- [ ] **B-62 — Privacy tests.**
+- [x] **B-62 — Privacy tests.**
   - Assert public responses contain no email or notes.
   - Assert hidden content is excluded.
   - Done when: tests pass.
+  - Evidence: 5 profile tests assert no email/role/banned/notes, hidden library entries and hidden reviews excluded; owner still sees their hidden review.
 
-- [ ] **B-63 — Stats accuracy tests.**
+- [x] **B-63 — Stats accuracy tests.**
   - Seed a known dataset; assert every aggregate.
   - Done when: tests pass.
+  - Evidence: 2 stats tests assert 5 games, 38 hours, average 7, 4 rated, 2 favorites, 1 completed this year, status counts, distribution, top genres, and empty-user zeros.
 
-- [ ] **B-64 — Serialization for charts.**
+- [x] **B-64 — Serialization for charts.**
   - Convert Decimal/Date values to plain numbers/strings.
   - Done when: frontend-safe DTOs are defined.
+  - Evidence: stats DTOs are plain numbers/arrays; profile createdAt is ISO; library hours are numbers; review dates are ISO.
 
-- [ ] **B-65 — Profile/stats checkpoint.**
+- [x] **B-65 — Profile/stats checkpoint.**
   - Done when: the user can view accurate stats via services/tests.
+  - Evidence: stats and profile integration tests pass; Prisma Studio remains available for manual checks. 81 total tests pass.
 
 ---
 
@@ -766,4 +772,10 @@ B-52 — done 29 Nov 2026 — review actions with auth/revalidation.
 B-53 — done 29 Nov 2026 — public/owner review queries and ratings.
 B-54 — done 29 Nov 2026 — 7 review integration tests; 74 total.
 B-55 — done 29 Nov 2026 — Phase 5 review checkpoint complete.
+B-60 — done 29 Nov 2026 — stats service with hidden-game filtering.
+B-61 — done 29 Nov 2026 — public profile/library/reviews service with explicit selects.
+B-62 — done 29 Nov 2026 — 5 privacy/profile tests.
+B-63 — done 29 Nov 2026 — 2 stats accuracy tests.
+B-64 — done 29 Nov 2026 — chart-safe serialization.
+B-65 — done 29 Nov 2026 — Phase 6 checkpoint; 81 tests total.
 ```
