@@ -11,8 +11,8 @@
 
 ## Current Focus
 
-- **Phase:** 3 — Catalog Backend
-- **Next task:** `B-36`
+- **Phase:** 4 — Library Backend
+- **Next task:** `B-40`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -278,15 +278,17 @@ Do not start Phase 9 until every item is checked:
   - Done when: schema tests pass.
   - Evidence: 6 unit tests for normalization, defaults, invalid fallback, overlong query, repeated params, page size. 40 total tests pass.
 
-- [ ] **B-36 — Catalog integration tests.**
+- [x] **B-36 — Catalog integration tests.**
   - Search for a known title; genre/platform filters; each sort option; pagination.
   - Hidden games are excluded.
   - Detail returns genres/platforms/screenshots and both community/RAWG ratings.
   - Done when: all tests pass against the test database.
+  - Evidence: 7 integration tests cover pagination, search, genre/platform filters, all four sorts, detail community rating/review count, hidden detail, and filter options. 47 total tests pass.
 
-- [ ] **B-37 — Catalog backend checkpoint.**
+- [x] **B-37 — Catalog backend checkpoint.**
   - Record the import command, row counts, and known data gaps.
   - Done when: the user can query the catalog via services/tests and Prisma Studio.
+  - Evidence: `npm run import:rawg -- --popular=500` imported 500 games (500 distinct rawgId, all with genres/platforms); service tests pass; Prisma Studio available. Known gap: seed genres/platforms may include unused rows until future cleanup.
 
 ---
 
@@ -738,4 +740,6 @@ B-32 — done 29 Nov 2026 — import CLI idempotent; Hades imported twice as one
 B-33 — done 29 Nov 2026 — 500 games imported; 500 distinct rawgId; all have genres/platforms.
 B-34 — done 29 Nov 2026 — catalog query service with filters/sort/pagination/detail.
 B-35 — done 29 Nov 2026 — query validation; 6 tests; 40 total.
+B-36 — done 29 Nov 2026 — 7 catalog integration tests; 47 total.
+B-37 — done 29 Nov 2026 — Phase 3 catalog checkpoint complete.
 ```
