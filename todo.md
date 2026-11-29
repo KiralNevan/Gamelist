@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 3 — Catalog Backend
-- **Next task:** `B-33`
+- **Next task:** `B-34`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -256,10 +256,11 @@ Do not start Phase 9 until every item is checked:
   - Done when: a small import runs twice without duplicates.
   - Evidence: `--query="Hades"` ran twice; one row (`hades-2018`, RAWG 274755), 4 genres and 6 platforms connected. Genres/platforms are upserted by slug so the seed rows merge with RAWG IDs.
 
-- [ ] **B-33 — Import 500 popular games.**
+- [x] **B-33 — Import 500 popular games.**
   - Run the full import against the development database.
   - Verify row counts, duplicate counts, and missing genres/platforms.
   - Done when: ≥ 500 games exist and the top 100 popular titles are covered.
+  - Evidence: 500 games, 500 distinct `rawgId`, 0 manual/null, 0 games without genres, 0 without platforms; top titles include GTA V, Witcher 3, Portal 2; Hades present.
 
 - [ ] **B-34 — Games query service.**
   - `lib/services/games.ts`: list/search/filter/sort/pagination, detail by slug.
@@ -732,4 +733,5 @@ B-26 — done 29 Nov 2026 — Better Auth `check schema` passed; no follow-up mi
 B-30 — done 29 Nov 2026 — RAWG client with retry/timeout/throttle; 6 tests; real key 200.
 B-31 — done 29 Nov 2026 — RAWG mapper; 4 tests; 34 total tests pass.
 B-32 — done 29 Nov 2026 — import CLI idempotent; Hades imported twice as one row.
+B-33 — done 29 Nov 2026 — 500 games imported; 500 distinct rawgId; all have genres/platforms.
 ```
