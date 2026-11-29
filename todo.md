@@ -11,8 +11,8 @@
 
 ## Current Focus
 
-- **Phase:** 9 — Frontend Foundation
-- **Next task:** `F-04`
+- **Phase:** 10 — Catalog Frontend
+- **Next task:** `F-10`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -534,14 +534,16 @@ Do not start Phase 9 until every item is checked:
   - Done when: changes persist and validation errors are clear.
   - Evidence: Playwright flow updated name/username/bio, rejected an invalid username, changed password, logged out, and logged in with the new password. Email is read-only; account card exposes logout. Persisted values verified after reload.
 
-- [ ] **F-04 — Route protection UX.**
+- [x] **F-04 — Route protection UX.**
   - Guest redirects for `/library`, `/settings`; logged-in redirects away from auth pages.
   - Server-side guards remain the source of truth.
   - Done when: direct URL access behaves correctly.
+  - Evidence: Playwright verified guest `/settings` → login with `next`, guest `/library`/`/admin` redirects, and logged-in `/login`/`/register` → home. Proxy only handles optimistic redirects; server guards remain authoritative.
 
-- [ ] **F-05 — Base states.**
+- [x] **F-05 — Base states.**
   - `loading.tsx`, `error.tsx`, `not-found.tsx`, toast provider.
   - Done when: forced errors show a usable fallback.
+  - Evidence: custom 404 (HTTP 404 verified), root error boundary, global error, branded loading state, and dark Sonner toaster. Build/typecheck/lint pass.
 
 ---
 
@@ -816,4 +818,6 @@ B-86 — done 29 Nov 2026 — backend scope frozen; 92 tests green. Phase 8 comp
 F-01 — done 29 Nov 2026 — shadcn/dark shell, header/footer, responsive 1280/768/390.
 F-02 — done 29 Nov 2026 — auth pages, Google button, session menu; Playwright auth flow passed.
 F-03 — done 29 Nov 2026 — settings/profile/password/logout; Playwright settings flow passed.
+F-04 — done 29 Nov 2026 — route guards verified with Playwright.
+F-05 — done 29 Nov 2026 — base states + toaster; Phase 9 complete.
 ```
