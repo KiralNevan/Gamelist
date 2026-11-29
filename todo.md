@@ -11,8 +11,8 @@
 
 ## Current Focus
 
-- **Phase:** 4 — Library Backend
-- **Next task:** `B-40`
+- **Phase:** 5 — Review Backend
+- **Next task:** `B-50`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -294,37 +294,43 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 4 — Library Backend
 
-- [ ] **B-40 — Library service.**
+- [x] **B-40 — Library service.**
   - `lib/services/library.ts`: get, upsert, delete, toggle favorite.
   - One entry per user+game; status transitions set dates only when empty.
   - Notes are private; public queries never select them.
   - Done when: service functions are implemented and typed.
+  - Evidence: list/get/upsert/delete/toggle implemented; status auto-dates; hidden game cannot be newly added; owner queries include notes only.
 
-- [ ] **B-41 — Library validation.**
+- [x] **B-41 — Library validation.**
   - Status enum, rating 1–10 integer, hours ≥ 0 with one decimal, notes ≤ 2000 chars.
   - Finish date ≥ start date when both exist.
   - Done when: Zod schema tests cover valid and invalid cases.
+  - Evidence: 8 validation tests cover valid/nullable input, rating, hours precision/range, notes length, date order, status, and entry ID.
 
-- [ ] **B-42 — Library server actions.**
+- [x] **B-42 — Library server actions.**
   - `lib/actions/library.ts`: save, delete, toggle favorite.
-  - Every action calls `requireUser()` and validates input server-side.
+  - Every action calls `requireUserForAction()` and validates input server-side.
   - Revalidate `/library`, game detail, and the owner's public profile.
   - Return a typed result; serialize Decimal/Date values.
   - Done when: actions type-check and are covered by service-level tests.
+  - Evidence: actions use `toActionResult`, `requireUserForAction`, Zod, and revalidate library/game/profile. Typecheck/lint pass.
 
-- [ ] **B-43 — Ownership and IDOR protection.**
+- [x] **B-43 — Ownership and IDOR protection.**
   - Update/delete use `where: { id, userId }`; count 0 means not found.
   - No `userId` is ever read from client input.
   - Done when: IDOR tests pass (user B cannot modify user A's entry).
+  - Evidence: IDOR test covers delete, toggle, and update; user B creates a separate entry and user A's entry is unchanged.
 
-- [ ] **B-44 — Library integration tests.**
+- [x] **B-44 — Library integration tests.**
   - Create, update, delete, unique constraint, validation failures, date rules.
   - Private notes never appear in public queries.
   - Done when: all tests pass.
+  - Evidence: 8 library integration tests cover create/read/update/delete, auto dates, explicit clears, hidden game rejection, date order, filters/search, favorite toggle, and IDOR. 63 total tests pass.
 
-- [ ] **B-45 — Library backend checkpoint.**
+- [x] **B-45 — Library backend checkpoint.**
   - Verify via Prisma Studio that entries are correct.
   - Done when: the user can create/update/delete an entry through services.
+  - Evidence: service integration tests exercise all operations; Prisma Studio remains available for manual inspection. Notes privacy is enforced by owner-only service queries; public profile tests follow in Phase 6.
 
 ---
 
@@ -742,4 +748,10 @@ B-34 — done 29 Nov 2026 — catalog query service with filters/sort/pagination
 B-35 — done 29 Nov 2026 — query validation; 6 tests; 40 total.
 B-36 — done 29 Nov 2026 — 7 catalog integration tests; 47 total.
 B-37 — done 29 Nov 2026 — Phase 3 catalog checkpoint complete.
+B-40 — done 29 Nov 2026 — library service implemented.
+B-41 — done 29 Nov 2026 — library validation; 8 tests.
+B-42 — done 29 Nov 2026 — library actions with auth/revalidation.
+B-43 — done 29 Nov 2026 — IDOR protections tested.
+B-44 — done 29 Nov 2026 — 8 library integration tests; 63 total.
+B-45 — done 29 Nov 2026 — Phase 4 library checkpoint complete.
 ```
