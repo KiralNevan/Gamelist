@@ -11,8 +11,8 @@
 
 ## Current Focus
 
-- **Phase:** 8 — Backend Gate
-- **Next task:** `B-85`
+- **Phase:** 9 — Frontend Foundation
+- **Next task:** `F-01`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -57,7 +57,7 @@ Do not start Phase 9 until every item is checked:
 - [x] Admin Core services work: game import/edit/hide, user ban/role, review hide/delete, audit log.
 - [x] Full backend test suite, typecheck, lint, and build pass.
 - [x] Demo seed data exists for frontend work.
-- [ ] User has reviewed and approved the gate.
+- [x] User has reviewed and approved the gate (29 November 2026).
 
 ---
 
@@ -497,15 +497,17 @@ Do not start Phase 9 until every item is checked:
   - Done when: frontend work can proceed without re-reading every service.
   - Evidence: `docs/backend-contracts.md` documents auth, services, actions, errors, page-size conventions, demo accounts, and known limits.
 
-- [ ] **B-85 — Backend Gate sign-off.**
+- [x] **B-85 — Backend Gate sign-off.**
   - All Backend Gate checkboxes above are checked.
   - User approves moving to frontend.
   - Done when: explicit approval is recorded.
+  - Evidence: user approved on 29 November 2026; known deferred items accepted (Google consent F-53A, CSP F-52, shared rate-limit storage).
 
-- [ ] **B-86 — Freeze backend scope.**
+- [x] **B-86 — Freeze backend scope.**
   - After the gate, backend changes are limited to bug fixes required by frontend integration.
   - New backend features require user approval.
   - Done when: the team agrees to the freeze.
+  - Evidence: backend frozen at 92 passing tests; only integration bug fixes allowed during frontend phases.
 
 ---
 
@@ -806,4 +808,6 @@ B-81 — done 29 Nov 2026 — format/typecheck/lint/build pass; proxy compiles.
 B-82 — done 29 Nov 2026 — security review documented; audit 0; no critical findings.
 B-83 — done 29 Nov 2026 — demo seed idempotent; 2 users, 6 entries, 3 reviews; demo login 200.
 B-84 — done 29 Nov 2026 — backend contracts documented in docs/backend-contracts.md.
+B-85 — done 29 Nov 2026 — user approved Backend Gate.
+B-86 — done 29 Nov 2026 — backend scope frozen; 92 tests green. Phase 8 complete.
 ```
