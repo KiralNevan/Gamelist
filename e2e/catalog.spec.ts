@@ -2,9 +2,12 @@ import { expect, test } from "@playwright/test";
 
 test("guest can browse the catalog and open a game", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Track every game/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Good games/i })).toBeVisible();
 
-  await page.getByRole("link", { name: "Browse games" }).first().click();
+  await page
+    .getByRole("link", { name: /Explore the catalog/ })
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/games$/);
   await expect(page.getByRole("heading", { name: "Find your next game." })).toBeVisible();
 

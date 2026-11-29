@@ -21,12 +21,15 @@
     "make:admin": "tsx scripts/make-admin.ts"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@gsap/react": "^2.1.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "dotenv": "^18.0.10",
+    "gsap": "^3.15.1",
     "lucide-react": "^1.84.0",
     "next": "16.4.6",
     "next-themes": "^0.4.6",
