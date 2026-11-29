@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 1 — Data Model
-- **Next task:** `B-12`
+- **Next task:** `B-13`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -140,10 +140,11 @@ Do not start Phase 9 until every item is checked:
   - Done when: migration applies cleanly; constraints reject invalid rows.
   - Evidence: migration `20261129094351_init` applied; 14 check constraints present; invalid username and rating 11 rejected; test transaction rolled back with 0 rows remaining.
 
-- [ ] **B-12 — Test database workflow.**
+- [x] **B-12 — Test database workflow.**
   - `.env.test` points to `gamelist_test`.
   - Vitest global setup runs migrations once and cleans tables between tests.
   - Done when: a trivial integration test can insert and read a row.
+  - Evidence: `vitest.config.mts` + global setup migrated `gamelist_test`; integration test inserted, read, and deleted a `Genre`; test/typecheck/lint pass.
 
 - [ ] **B-13 — Seed skeleton.**
   - `prisma/seed.ts` is idempotent.
@@ -704,4 +705,5 @@ B-06 — done 29 Nov 2026 — initial commit 84fad73 on chore/foundation; no sec
 B-07 — done 29 Nov 2026 — Cache Components off; image hosts allowlisted; next build/typecheck/lint pass. Phase 0 complete.
 B-10 — done 29 Nov 2026 — full Prisma schema valid; generated client; typecheck/lint pass.
 B-11 — done 29 Nov 2026 — initial migration applied; 14 check constraints; invalid username/rating rejected.
+B-12 — done 29 Nov 2026 — test DB migrated; integration insert/read/delete pass.
 ```
