@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 2 — Authentication Backend
-- **Next task:** `B-21`
+- **Next task:** `B-22`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -174,9 +174,10 @@ Do not start Phase 9 until every item is checked:
   - Done when: `lib/auth.ts` type-checks and Better Auth initializes.
   - Evidence: `lib/auth.ts` configured with Prisma adapter, email/password, conditional Google, admin plugin, account linking off, session 7d; auth initialization test passes. Real Google branch is exercised in B-21/B-23A.
 
-- [ ] **B-21 — Auth route handler.**
+- [x] **B-21 — Auth route handler.**
   - `app/api/auth/[...all]/route.ts` exports `GET` and `POST` via `toNextJsHandler(auth)`.
   - Done when: the auth endpoint responds locally.
+  - Evidence: `/api/auth/get-session` returned 200/null; `/api/auth/sign-in/social` returned a Google URL with exact `redirect_uri=http://localhost:3000/api/auth/callback/google`, scopes `email profile openid`, state, and PKCE S256. Real `.env` Google config verified.
 
 - [ ] **B-22 — Server auth helpers.**
   - `getCurrentUser()`, `requireUser()`, `requireAdmin()` for pages.
@@ -712,4 +713,5 @@ B-12 — done 29 Nov 2026 — test DB migrated; integration insert/read/delete p
 B-13 — done 29 Nov 2026 — idempotent seed; 14 genres / 10 platforms after two runs.
 B-14 — done 29 Nov 2026 — 27 indexes + check constraints verified; full Phase 1 verification green.
 B-20 — done 29 Nov 2026 — Better Auth config initializes; typecheck/lint/test pass.
+B-21 — done 29 Nov 2026 — auth route live; Google OAuth URL verified with exact redirect, scopes, state, PKCE.
 ```
