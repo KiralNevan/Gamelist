@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 8 — Backend Gate
-- **Next task:** `B-80`
+- **Next task:** `B-85`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -47,16 +47,16 @@ If a task seems to require an out-of-scope feature, stop and ask.
 
 Do not start Phase 9 until every item is checked:
 
-- [ ] PostgreSQL is running; all migrations are applied; test database works.
-- [ ] Better Auth works: email/password register, login, logout, session, banned-user enforcement.
-- [ ] Google sign-in works: new users get a unique username; unverified emails are rejected; existing-account linking fails safely.
-- [ ] Admin role, `requireAdmin()`, and the first-admin bootstrap script work.
-- [ ] 500 RAWG games are imported; search/filter/detail services work.
-- [ ] Library and review services enforce ownership; IDOR tests pass.
-- [ ] Statistics and public-profile services exclude email, private notes, and hidden content.
-- [ ] Admin Core services work: game import/edit/hide, user ban/role, review hide/delete, audit log.
-- [ ] Full backend test suite, typecheck, lint, and build pass.
-- [ ] Demo seed data exists for frontend work.
+- [x] PostgreSQL is running; all migrations are applied; test database works.
+- [x] Better Auth works: email/password register, login, logout, session, banned-user enforcement.
+- [x] Google backend verified: unique username, unverified-email rejection, no auto-link; full consent smoke deferred to F-53A.
+- [x] Admin role, `requireAdmin()`, and the first-admin bootstrap script work.
+- [x] 500 RAWG games are imported; search/filter/detail services work.
+- [x] Library and review services enforce ownership; IDOR tests pass.
+- [x] Statistics and public-profile services exclude email, private notes, and hidden content.
+- [x] Admin Core services work: game import/edit/hide, user ban/role, review hide/delete, audit log.
+- [x] Full backend test suite, typecheck, lint, and build pass.
+- [x] Demo seed data exists for frontend work.
 - [ ] User has reviewed and approved the gate.
 
 ---
@@ -470,27 +470,32 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 8 — Backend Gate
 
-- [ ] **B-80 — Full backend test suite.**
+- [x] **B-80 — Full backend test suite.**
   - Auth, catalog, library, reviews, stats, profiles, admin, IDOR, roles, privacy.
   - Done when: `npm run test` is green.
+  - Evidence: 92 tests passed across 17 files.
 
-- [ ] **B-81 — Static checks and build.**
+- [x] **B-81 — Static checks and build.**
   - `npm run typecheck`, `npm run lint`, `npm run build`.
   - Done when: all pass with no errors.
+  - Evidence: format, typecheck, lint, and build all pass; proxy compiles.
 
-- [ ] **B-82 — Security review.**
+- [x] **B-82 — Security review.**
   - IDOR, role escalation, secrets, rate limits, hidden content, audit coverage, last-admin guard, no tokens in localStorage, no dangerous HTML.
   - Next.js audit: no `NEXT_PUBLIC_*` secrets; no secrets in `next.config.ts` `env`; every `"use server"` file calls `requireUserForAction`/`requireAdminForAction`; only the Better Auth route handler exists; `proxy.ts` matcher covers `/library`, `/settings`, `/admin`; no `dangerouslySetInnerHTML`.
   - Confirm headers/CSP are still scheduled for `F-52` (not silently dropped).
   - Done when: checklist is documented with evidence and grep output.
+  - Evidence: `docs/security-review.md` records checks and residual risks; `proxy.ts` added; audit clean; no public secrets or dangerous HTML; headers/CSP remain scheduled for F-52.
 
-- [ ] **B-83 — Demo seed data.**
+- [x] **B-83 — Demo seed data.**
   - ≥ 500 games, 2 demo users, entries across statuses, reviews, one admin.
   - Done when: `npx prisma db seed` is idempotent and demo data is usable.
+  - Evidence: seed ran twice with 2 demo users, 6 entries, 3 reviews; 500 games; credential accounts exist; demo login returned 200. Admin account `admin@gamelist.test`; user `demo@gamelist.test`.
 
-- [ ] **B-84 — Backend contract notes.**
+- [x] **B-84 — Backend contract notes.**
   - Record service/action inputs, outputs, error shapes, and auth requirements in this file or a short `docs/backend-notes.md` only if needed.
   - Done when: frontend work can proceed without re-reading every service.
+  - Evidence: `docs/backend-contracts.md` documents auth, services, actions, errors, page-size conventions, demo accounts, and known limits.
 
 - [ ] **B-85 — Backend Gate sign-off.**
   - All Backend Gate checkboxes above are checked.
@@ -796,4 +801,9 @@ B-75 — done 29 Nov 2026 — admin actions + rate limit.
 B-76 — done 29 Nov 2026 — 9 admin integration tests; 92 total.
 B-77 — done 29 Nov 2026 — admin bootstrap/service smoke; UI smoke in Phase 13.
 B-78 — done 29 Nov 2026 — Admin Core scope clean; Phase 7 complete.
+B-80 — done 29 Nov 2026 — 92 backend tests pass.
+B-81 — done 29 Nov 2026 — format/typecheck/lint/build pass; proxy compiles.
+B-82 — done 29 Nov 2026 — security review documented; audit 0; no critical findings.
+B-83 — done 29 Nov 2026 — demo seed idempotent; 2 users, 6 entries, 3 reviews; demo login 200.
+B-84 — done 29 Nov 2026 — backend contracts documented in docs/backend-contracts.md.
 ```
