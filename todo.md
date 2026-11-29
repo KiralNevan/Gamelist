@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 1 — Data Model
-- **Next task:** `B-13`
+- **Next task:** `B-14`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -146,10 +146,11 @@ Do not start Phase 9 until every item is checked:
   - Done when: a trivial integration test can insert and read a row.
   - Evidence: `vitest.config.mts` + global setup migrated `gamelist_test`; integration test inserted, read, and deleted a `Genre`; test/typecheck/lint pass.
 
-- [ ] **B-13 — Seed skeleton.**
+- [x] **B-13 — Seed skeleton.**
   - `prisma/seed.ts` is idempotent.
   - Seed genres/platforms only at this stage; demo users/entries/reviews come later.
   - Done when: `npx prisma db seed` can run twice without duplicates.
+  - Evidence: seed ran twice; stable at 14 genres and 10 platforms; typecheck/lint pass.
 
 - [ ] **B-14 — Schema review.**
   - Confirm indexes: `Game.name`, `Game.rawgAdded`, `Game.releasedAt`, `Game(isHidden,rawgAdded)`, `LibraryEntry(userId,status)`, `LibraryEntry.gameId`, `Review(gameId,isHidden,createdAt)`, `Review.userId`, `AdminAuditLog(adminId,createdAt)`, `AdminAuditLog(targetType,targetId)`, `AdminAuditLog(createdAt)`, `Session.userId`, `Account.userId`.
@@ -706,4 +707,5 @@ B-07 — done 29 Nov 2026 — Cache Components off; image hosts allowlisted; nex
 B-10 — done 29 Nov 2026 — full Prisma schema valid; generated client; typecheck/lint pass.
 B-11 — done 29 Nov 2026 — initial migration applied; 14 check constraints; invalid username/rating rejected.
 B-12 — done 29 Nov 2026 — test DB migrated; integration insert/read/delete pass.
+B-13 — done 29 Nov 2026 — idempotent seed; 14 genres / 10 platforms after two runs.
 ```
