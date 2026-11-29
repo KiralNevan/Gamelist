@@ -2,6 +2,11 @@ import Link from "next/link";
 import { ArrowRight, LibraryBig, Star, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { GameCard } from "@/components/games/game-card";
+import { listGames } from "@/lib/services/games";
+import { parseGameListQuery } from "@/lib/validations/games";
+
+export const dynamic = "force-dynamic";
 
 const previewEntries = [
   {
@@ -48,7 +53,61 @@ const features = [
   },
 ] as const;
 
-export default function HomePage() {
+type HomeGame = Awaited<ReturnType<typeof listGames>>["items"][number];
+
+function HomeShelf({
+  kicker,
+  title,
+  href,
+  games,
+}: {
+  kicker: string;
+  title: string;
+  href: string;
+  games: HomeGame[];
+}) {
+  if (games.length === 0) return null;
+
+  return (
+    <section className="border-border/60 border-b">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-muted-foreground text-[0.68rem] font-medium tracking-[0.2em] uppercase">
+              {kicker}
+            </p>
+            <h2 className="font-heading mt-2 text-2xl font-semibold tracking-[-0.03em] text-balance sm:text-3xl">
+              {title}
+            </h2>
+          </div>
+          <Link
+            href={href}
+            className="text-muted-foreground hover:text-primary inline-flex shrink-0 items-center gap-1.5 text-sm transition-colors"
+          >
+            View all
+            <ArrowRight className="size-3.5" />
+          </Link>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {games.map((game, index) => (
+            <GameCard key={game.id} game={game} priority={index < 3} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default async function HomePage() {
+  const [popular, recent] = await Promise.all([
+    listGames(parseGameListQuery({ sort: "popular", page: "1" })),
+    listGames(parseGameListQuery({ sort: "newest", page: "1" })),
+  ]);
+
+  const popularGames = popular.items.slice(0, 6);
+  const recentGames = recent.items.slice(0, 6);
+
   return (
     <>
       <section className="border-border/60 relative isolate overflow-hidden border-b">
@@ -181,6 +240,20 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <HomeShelf
+        kicker="Popular right now"
+        title="What players are adding"
+        href="/games?sort=popular"
+        games={popularGames}
+      />
+
+      <HomeShelf
+        kicker="Fresh in the catalog"
+        title="Recently imported"
+        href="/games?sort=newest"
+        games={recentGames}
+      />
 
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="border-border/70 bg-card/60 flex flex-col items-start justify-between gap-6 rounded-2xl border p-6 sm:p-8 lg:flex-row lg:items-center">

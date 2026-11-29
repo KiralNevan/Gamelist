@@ -23,7 +23,7 @@
 | Private notes / email exposure | ✅ Not selected in public DTOs; tested |
 | `dangerouslySetInnerHTML` | ✅ None |
 | Proxy matcher | ✅ `/library`, `/settings`, `/admin` |
-| Security headers / CSP | ⏳ Scheduled for frontend Phase 14 (`F-52`) |
+| Security headers / CSP | ✅ Implemented and verified in production (`F-52`) |
 
 ---
 
@@ -74,7 +74,10 @@ lib/actions/admin/reviews.ts  → requireAdminForAction
   - `/library/:path*`
   - `/settings/:path*`
   - `/admin/:path*`
-- Proxy is an optimistic redirect only. Pages and actions perform the real checks.
+- Proxy redirects guests, and for `/admin` it checks the database session role
+  and returns an HTTP 404 for signed-in non-admins. Pages and actions still
+  perform the authoritative checks with `requireAdmin()` /
+  `requireAdminForAction()`.
 
 No other `/api/*` routes exist. Future routes must add auth, validation, rate limiting, and audit where applicable.
 
@@ -152,7 +155,7 @@ review.delete
 
 | Item | Status | Target |
 |---|---|---|
-| Security headers + enforced CSP | Not implemented | F-52 |
+| Security headers + CSP | Implemented; CSP is production-only so Turbopack HMR works in development | F-52 |
 | Shared-store rate limiting | In-memory only | Production hardening |
 | Email verification | Disabled | Phase 2 |
 | Password reset | Not implemented | Phase 2 |

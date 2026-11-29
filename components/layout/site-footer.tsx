@@ -4,7 +4,6 @@ import { BrandLogo } from "@/components/brand/brand-logo";
 const footerLinks = [
   { href: "/games", label: "Browse games" },
   { href: "/library", label: "My library" },
-  { href: "/login", label: "Log in" },
 ] as const;
 
 export function SiteFooter() {

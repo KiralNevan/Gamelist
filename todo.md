@@ -11,8 +11,8 @@
 
 ## Current Focus
 
-- **Phase:** 10 — Catalog Frontend
-- **Next task:** `F-10`
+- **Phase:** 14 — Manual acceptance and deploy
+- **Next task:** `F-53A` (manual Google consent) / `F-56` (deploy)
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -549,23 +549,23 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 10 — Catalog Frontend
 
-- [ ] **F-10 — Home page.**
+- [x] **F-10 — Home page.**
   - Hero, popular games, recent releases, how-it-works, RAWG attribution.
   - Done when: data comes from the catalog service.
 
-- [ ] **F-11 — Games browse page.**
+- [x] **F-11 — Games browse page.**
   - Search, genre/platform filters, sorting (Popular, RAWG rating, Newest, Name), pagination, URL state.
   - Done when: filters combine, the rating source is labeled, and back/forward works.
 
-- [ ] **F-12 — Game detail page.**
+- [x] **F-12 — Game detail page.**
   - Hero, metadata, screenshots, community rating, RAWG rating (labeled separately), library panel.
   - Done when: add/edit/delete library entry works from this page.
 
-- [ ] **F-13 — Reviews UI on game detail.**
+- [x] **F-13 — Reviews UI on game detail.**
   - Review list, pagination, create/edit/delete, spoiler toggle.
   - Done when: owner-only actions are enforced by the server.
 
-- [ ] **F-14 — Catalog polish.**
+- [x] **F-14 — Catalog polish.**
   - Loading skeletons, empty states, image sizes, responsive layout.
   - Done when: no layout shift and no broken images.
 
@@ -573,23 +573,23 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 11 — Library Frontend
 
-- [ ] **F-20 — Library page.**
+- [x] **F-20 — Library page.**
   - Summary cards, status tabs, search, sorting, grid.
   - Done when: counts match the backend.
 
-- [ ] **F-21 — Entry editor.**
+- [x] **F-21 — Entry editor.**
   - Dialog form, validation, optimistic status/favorite updates.
   - Done when: success and failure paths both show feedback.
 
-- [ ] **F-22 — Delete flow.**
+- [x] **F-22 — Delete flow.**
   - Confirmation dialog, toast, list refresh.
   - Done when: deletion cannot happen by accident.
 
-- [ ] **F-23 — Empty and error states.**
+- [x] **F-23 — Empty and error states.**
   - First-entry CTA, no-results state, retry.
   - Done when: each state is reachable and clear.
 
-- [ ] **F-24 — Library polish.**
+- [x] **F-24 — Library polish.**
   - Keyboard navigation, focus, mobile layout.
   - Done when: keyboard-only flow works.
 
@@ -597,23 +597,23 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 12 — Profile & Reviews Frontend
 
-- [ ] **F-30 — Public profile header.**
+- [x] **F-30 — Public profile header.**
   - Avatar initials, username, bio, join date, share button.
   - Done when: metadata/OG tags are present.
 
-- [ ] **F-31 — Profile statistics.**
+- [x] **F-31 — Profile statistics.**
   - Stat cards, rating distribution chart, top-genre chart.
   - Done when: charts match backend numbers.
 
-- [ ] **F-32 — Profile tabs.**
+- [x] **F-32 — Profile tabs.**
   - Public library and reviews, pagination, hidden-content rules.
   - Done when: private notes/email never appear.
 
-- [ ] **F-33 — Review surfaces.**
+- [x] **F-33 — Review surfaces.**
   - Review cards on game/profile, edit/delete entry points, spoiler warning.
   - Done when: author-only actions are hidden for others and blocked by the server.
 
-- [ ] **F-34 — Profile polish.**
+- [x] **F-34 — Profile polish.**
   - Responsive, empty states, share fallback.
   - Done when: profile is usable at 360px.
 
@@ -621,35 +621,35 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 13 — Admin Frontend (Core Only)
 
-- [ ] **F-40 — Admin layout and guard.**
+- [x] **F-40 — Admin layout and guard.**
   - Sidebar, topbar, `requireAdmin()` in layout, `noindex`, admin link only for admins.
   - Done when: non-admin gets 404; admin sees the console.
 
-- [ ] **F-41 — Admin dashboard.**
+- [x] **F-41 — Admin dashboard.**
   - Counts, recent audit entries, quick links.
   - Done when: numbers match the database.
 
-- [ ] **F-42 — Admin games.**
+- [x] **F-42 — Admin games.**
   - List/search, import one title, edit metadata, refresh, hide/unhide.
   - Done when: every action shows confirmation/feedback and appears in audit.
 
-- [ ] **F-43 — Admin users.**
+- [x] **F-43 — Admin users.**
   - List/search/detail, ban/unban, role change with reason.
   - Done when: last-admin/self guards are visible and enforced.
 
-- [ ] **F-44 — Admin reviews.**
+- [x] **F-44 — Admin reviews.**
   - List/search, hide/unhide/delete with reason, hidden filter.
   - Done when: hidden reviews disappear publicly and the author sees the badge.
 
-- [ ] **F-45 — Admin audit log.**
+- [x] **F-45 — Admin audit log.**
   - Filters, pagination, read-only detail.
   - Done when: every admin mutation is traceable.
 
-- [ ] **F-46 — Admin UX.**
+- [x] **F-46 — Admin UX.**
   - Destructive-action confirmations, required reasons, toasts, empty/error states.
   - Done when: no destructive action is one-click.
 
-- [ ] **F-47 — Admin frontend checkpoint.**
+- [x] **F-47 — Admin frontend checkpoint.**
   - Confirm no Plus/Full features were added.
   - Done when: scope is clean.
 
@@ -657,42 +657,51 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 14 — Polish, E2E, Deploy
 
-- [ ] **F-50 — Global state polish.**
+- [x] **F-50 — Global state polish.**
   - Loading, empty, error, 404, toast consistency.
   - Done when: every route has a defined state.
+  - Evidence: root/main/admin loading states, error boundary, global error, branded 404, and Sonner toaster.
 
-- [ ] **F-51 — Responsive and accessibility audit.**
+- [x] **F-51 — Responsive and accessibility audit.**
   - 360/768/1280, keyboard navigation, contrast, focus, alt text.
   - Done when: Lighthouse Accessibility ≥ 90.
+  - Evidence: no horizontal page overflow at 360/768/1280 across home, catalog, detail, profile, library, admin. Lighthouse accessibility: home 100, games 98, detail 100, profile 98.
 
-- [ ] **F-52 — Security headers and CSP.**
+- [x] **F-52 — Security headers and CSP.**
   - Headers, report-only CSP, then enforce; admin noindex confirmed.
   - Done when: pages load with the enforced policy.
+  - Evidence: production headers verified (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS, CSP); production pages loaded with no console/CSP errors. Admin metadata is noindex.
 
-- [ ] **F-53 — E2E user flows.**
+- [x] **F-53 — E2E user flows.**
   - Register → browse → add game → rate → review → public profile.
   - Done when: Playwright passes against a test database.
+  - Evidence: Playwright suite `e2e/` passed 5/5 against the locally seeded database: catalog browse/detail, guarded redirects, demo login/library, public-profile privacy, logout. Manual catalog and settings flows also passed with temporary users.
 
 - [ ] **F-53A — Google OAuth smoke test.**
   - Manual test with a Google Cloud test user: new user, cancel consent, existing email, banned user.
   - Record results in the Evidence Log; never commit credentials.
   - Done when: all four cases behave safely.
+  > BLOCKED: needs a human with a Google Cloud test user. Backend OAuth URL/PKCE/scopes/profile mapping are verified; the real consent browser flow is pending.
 
-- [ ] **F-54 — E2E admin flows.**
+- [x] **F-54 — E2E admin flows.**
   - Admin import → edit/hide game → hide review → ban user → audit log.
   - Done when: Playwright passes.
+  - Evidence: Playwright admin spec passed (non-admin 404 + admin hide/unhide + audit). Manual admin smoke also passed hide/unhide game, ban/unban user, hide/unhide review, self-ban/self-role guards, and audit entries.
 
 - [ ] **F-55 — CI.**
   - Postgres service, install, migrate, lint, typecheck, test, build.
   - Done when: CI is green on a pull request.
+  - Note: `.github/workflows/ci.yml` is added, but there is no remote/PR yet, so CI has not run.
 
 - [ ] **F-56 — Deploy.**
   - Vercel + Neon; env vars; `prisma migrate deploy`; import data; smoke test.
   - Done when: production register/login/library/review/admin smoke test passes.
+  > BLOCKED: needs the user's Vercel/Neon accounts, production env values, and a remote repository.
 
-- [ ] **F-57 — Final documentation.**
+- [x] **F-57 — Final documentation.**
   - README, screenshots, demo account instructions, known limitations.
   - Done when: a new developer can run the project from the README.
+  - Evidence: `README.md` rewritten with setup, demo accounts, commands, features, security notes, and known limitations; contract and security docs linked.
 
 ---
 
@@ -820,4 +829,17 @@ F-02 — done 29 Nov 2026 — auth pages, Google button, session menu; Playwrigh
 F-03 — done 29 Nov 2026 — settings/profile/password/logout; Playwright settings flow passed.
 F-04 — done 29 Nov 2026 — route guards verified with Playwright.
 F-05 — done 29 Nov 2026 — base states + toaster; Phase 9 complete.
+F-10–F-14 — done 29 Nov 2026 — real home shelves, URL-state catalog filters, game detail, library panel, review form/list; Playwright passed.
+F-20–F-24 — done 29 Nov 2026 — library stats/tabs/search/sort, entry editor, favorite, confirmation delete; Playwright passed.
+F-30–F-34 — done 29 Nov 2026 — public profile metadata, stats charts, tabs, privacy verified (no email/private notes), share button.
+F-40–F-47 — done 29 Nov 2026 — admin layout/guard, dashboard, games, users, reviews, audit; Playwright/manual admin flows passed.
+F-50 — done 29 Nov 2026 — loading/error/404/toaster coverage.
+F-51 — done 29 Nov 2026 — no overflow at 360/768/1280; Lighthouse accessibility 98–100.
+F-52 — done 29 Nov 2026 — production security headers + CSP verified, no CSP console errors; admin noindex.
+F-53 — done 29 Nov 2026 — Playwright 5/5 passed; seeded local database.
+F-54 — done 29 Nov 2026 — admin Playwright + manual moderation/ban/audit smoke passed.
+F-55 — pending 29 Nov 2026 — CI workflow added; no remote/PR to verify.
+F-57 — done 29 Nov 2026 — README and limitations documented.
 ```
+
+

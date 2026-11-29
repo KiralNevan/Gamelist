@@ -56,12 +56,29 @@ function toPlainLibraryEntry(entry: LibraryEntryRow) {
 
 export type LibraryEntry = ReturnType<typeof toPlainLibraryEntry>;
 
+export type LibrarySort = "recent" | "name" | "rating" | "hours";
+
 export type LibraryListOptions = {
   status?: LibraryStatus;
   q?: string;
   page?: number;
   pageSize?: number;
+  sort?: LibrarySort;
 };
+
+function orderByFor(sort: LibrarySort | undefined) {
+  switch (sort) {
+    case "name":
+      return [{ game: { name: "asc" } }, { id: "asc" }] as const;
+    case "rating":
+      return [{ rating: { sort: "desc", nulls: "last" } }, { updatedAt: "desc" }] as const;
+    case "hours":
+      return [{ hoursPlayed: { sort: "desc", nulls: "last" } }, { updatedAt: "desc" }] as const;
+    case "recent":
+    default:
+      return [{ updatedAt: "desc" }, { id: "asc" }] as const;
+  }
+}
 
 export type LibraryListResult = {
   items: LibraryEntry[];
@@ -96,7 +113,7 @@ export async function getUserLibrary(
   const [items, total] = await prisma.$transaction([
     prisma.libraryEntry.findMany({
       where,
-      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
+      orderBy: [...orderByFor(options.sort)],
       skip: (page - 1) * pageSize,
       take: pageSize,
       select: libraryEntrySelect,

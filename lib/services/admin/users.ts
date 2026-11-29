@@ -49,6 +49,7 @@ export type AdminUserListOptions = {
   page?: number;
   pageSize?: number;
   q?: string;
+  banned?: boolean;
 };
 
 function toAdminUserList(row: AdminUserListRow) {
@@ -98,6 +99,10 @@ export async function listAdminUsers(options: AdminUserListOptions = {}) {
       { email: { contains: query, mode: "insensitive" } },
       { name: { contains: query, mode: "insensitive" } },
     ];
+  }
+
+  if (options.banned !== undefined) {
+    where.banned = options.banned;
   }
 
   const [items, total] = await prisma.$transaction([

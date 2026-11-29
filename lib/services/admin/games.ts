@@ -71,6 +71,7 @@ export type AdminGameListOptions = {
   page?: number;
   pageSize?: number;
   q?: string;
+  hidden?: boolean;
 };
 
 function toAdminGameList(row: AdminGameListRow) {
@@ -129,6 +130,10 @@ export async function listAdminGames(options: AdminGameListOptions = {}) {
       contains: options.q.trim(),
       mode: "insensitive",
     };
+  }
+
+  if (options.hidden !== undefined) {
+    where.isHidden = options.hidden;
   }
 
   const [items, total] = await prisma.$transaction([
