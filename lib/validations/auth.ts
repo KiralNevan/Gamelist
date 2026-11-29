@@ -11,10 +11,12 @@ export const usernameSchema = z
     "Username must be 3–30 characters using lowercase letters, numbers, or underscores.",
   );
 
+export const emailSchema = z.string().trim().toLowerCase().email();
+
 export const registerSchema = z.object({
   name: z.string().trim().min(2).max(100),
   username: usernameSchema,
-  email: z.string().trim().toLowerCase().email(),
+  email: emailSchema,
   password: z.string().min(10).max(128),
 });
 

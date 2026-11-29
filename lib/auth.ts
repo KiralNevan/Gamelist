@@ -90,6 +90,7 @@ export const auth = betterAuth({
           return {
             data: {
               ...user,
+              email: String(user.email).trim().toLowerCase(),
               username,
               role: "user",
               banned: false,

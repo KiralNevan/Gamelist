@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 2 — Authentication Backend
-- **Next task:** `B-23A`
+- **Next task:** `B-25`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -202,11 +202,12 @@ Do not start Phase 9 until every item is checked:
   - No automatic account linking; map existing-email/cancel/state errors to safe messages.
   - Done when: a Google test user can sign in, a username is generated, and failure cases are covered by tests/manual smoke.
 
-- [ ] **B-24 — First-admin bootstrap.**
+- [x] **B-24 — First-admin bootstrap.**
   - `scripts/make-admin.ts` promotes an existing user by email.
   - `npm run make:admin -- --email=...`.
   - Create a Prisma client inside the script; do not import `lib/db.ts`.
   - Done when: script is idempotent and refuses unknown emails.
+  - Evidence: temp user promoted to admin; second run reported already admin; unknown email exited 1; temp user cleaned up. Auth hook now normalizes email lowercase. 20 tests pass.
 
 - [ ] **B-25 — Auth integration tests.**
   - Email/password: register, login, logout, session retrieval.
@@ -718,4 +719,5 @@ B-20 — done 29 Nov 2026 — Better Auth config initializes; typecheck/lint/tes
 B-21 — done 29 Nov 2026 — auth route live; Google OAuth URL verified with exact redirect, scopes, state, PKCE.
 B-22 — done 29 Nov 2026 — page/action auth guards + AppError; 9 guard tests pass; ban revocation deferred to B-73.
 B-23 — done 29 Nov 2026 — safe email auth + username hook; 9 auth tests; 20 total.
+B-24 — done 29 Nov 2026 — make-admin idempotent; unknown email rejected; temp admin cleaned up.
 ```
