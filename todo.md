@@ -11,8 +11,8 @@
 
 ## Current Focus
 
-- **Phase:** 1 — Data Model
-- **Next task:** `B-14`
+- **Phase:** 2 — Authentication Backend
+- **Next task:** `B-20`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -152,10 +152,11 @@ Do not start Phase 9 until every item is checked:
   - Done when: `npx prisma db seed` can run twice without duplicates.
   - Evidence: seed ran twice; stable at 14 genres and 10 platforms; typecheck/lint pass.
 
-- [ ] **B-14 — Schema review.**
+- [x] **B-14 — Schema review.**
   - Confirm indexes: `Game.name`, `Game.rawgAdded`, `Game.releasedAt`, `Game(isHidden,rawgAdded)`, `LibraryEntry(userId,status)`, `LibraryEntry.gameId`, `Review(gameId,isHidden,createdAt)`, `Review.userId`, `AdminAuditLog(adminId,createdAt)`, `AdminAuditLog(targetType,targetId)`, `AdminAuditLog(createdAt)`, `Session.userId`, `Account.userId`.
   - Confirm nullable unique `Game.rawgId` intentionally allows multiple NULLs for manually added games.
   - Done when: `npx prisma migrate status` is clean; schema notes are recorded.
+  - Evidence: 27 indexes across Game/LibraryEntry/Review/AdminAuditLog/Session/Account; 12 app check constraints + 2 domain checks; `migrate status` clean; format/typecheck/lint/test/build pass. Phase 1 complete.
 
 ---
 
@@ -708,4 +709,5 @@ B-10 — done 29 Nov 2026 — full Prisma schema valid; generated client; typech
 B-11 — done 29 Nov 2026 — initial migration applied; 14 check constraints; invalid username/rating rejected.
 B-12 — done 29 Nov 2026 — test DB migrated; integration insert/read/delete pass.
 B-13 — done 29 Nov 2026 — idempotent seed; 14 genres / 10 platforms after two runs.
+B-14 — done 29 Nov 2026 — 27 indexes + check constraints verified; full Phase 1 verification green.
 ```
