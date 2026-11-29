@@ -93,12 +93,14 @@ beforeAll(async () => {
   await prisma.user.deleteMany({
     where: { email: { startsWith: "test-auth-" } },
   });
+  await prisma.verification.deleteMany();
 });
 
 afterAll(async () => {
   await prisma.user.deleteMany({
     where: { email: { startsWith: "test-auth-" } },
   });
+  await prisma.verification.deleteMany();
   await prisma.$disconnect();
 });
 
@@ -245,5 +247,53 @@ describe("email/password auth", () => {
     });
 
     expect(created?.username).toBe(payload.username.toLowerCase());
+  });
+
+  it("rejects a banned user at sign-in", async () => {
+    const payload = makeUser();
+
+    expect((await signUp(payload)).status).toBe(200);
+
+    const created = await prisma.user.findUnique({
+      where: { email: payload.email },
+    });
+    expect(created).not.toBeNull();
+
+    await prisma.user.update({
+      where: { id: created!.id },
+      data: { banned: true },
+    });
+
+    const response = await signIn(payload.email, payload.password);
+    expect(response.status).toBeGreaterThanOrEqual(400);
+    expect(response.status).toBeLessThan(500);
+  });
+
+  it("builds a Google OAuth URL with PKCE and expected scopes", async () => {
+    const response = await auth.handler(
+      authRequest("/sign-in/social", {
+        method: "POST",
+        body: JSON.stringify({ provider: "google", callbackURL: "/" }),
+      }),
+    );
+
+    expect(response.status).toBe(200);
+
+    const body = (await response.json()) as { url?: string };
+    expect(body.url).toBeTruthy();
+
+    const url = new URL(body.url!);
+    expect(url.origin).toBe("https://accounts.google.com");
+    expect(url.searchParams.get("redirect_uri")).toBe(
+      "http://localhost:3000/api/auth/callback/google",
+    );
+
+    const scope = url.searchParams.get("scope") ?? "";
+    expect(scope).toContain("openid");
+    expect(scope).toContain("email");
+    expect(scope).toContain("profile");
+    expect(url.searchParams.get("state")).toBeTruthy();
+    expect(url.searchParams.get("code_challenge")).toBeTruthy();
+    expect(url.searchParams.get("code_challenge_method")).toBe("S256");
   });
 });

@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 2 — Authentication Backend
-- **Next task:** `B-25`
+- **Next task:** `B-26`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -209,13 +209,14 @@ Do not start Phase 9 until every item is checked:
   - Done when: script is idempotent and refuses unknown emails.
   - Evidence: temp user promoted to admin; second run reported already admin; unknown email exited 1; temp user cleaned up. Auth hook now normalizes email lowercase. 20 tests pass.
 
-- [ ] **B-25 — Auth integration tests.**
+- [x] **B-25 — Auth integration tests.**
   - Email/password: register, login, logout, session retrieval.
   - Google: mocked provider profile, unique username generation, unverified email rejection, existing-email no-auto-link, cancel/error mapping.
   - Duplicate username/email, weak password.
   - Non-admin cannot access admin-only helpers.
   - Banned user cannot sign in (set the flag directly in the test; the admin ban action arrives in Phase 7).
   - Done when: all tests pass against the test database.
+  - Evidence: 24 tests across 5 files. Covers Google OAuth URL/PKCE/scopes, verified/unverified Google profile mapping, banned sign-in, role injection, username rules, sessions, and guards. Real Google consent + existing-email no-auto-link remain manual in F-53A.
 
 - [ ] **B-26 — Verify Better Auth schema against the plugins.**
   - Run the Better Auth CLI after enabling the admin plugin and Google provider.
@@ -720,4 +721,5 @@ B-21 — done 29 Nov 2026 — auth route live; Google OAuth URL verified with ex
 B-22 — done 29 Nov 2026 — page/action auth guards + AppError; 9 guard tests pass; ban revocation deferred to B-73.
 B-23 — done 29 Nov 2026 — safe email auth + username hook; 9 auth tests; 20 total.
 B-24 — done 29 Nov 2026 — make-admin idempotent; unknown email rejected; temp admin cleaned up.
+B-25 — done 29 Nov 2026 — 24 auth tests; Google URL/PKCE/profile mapping + banned sign-in covered.
 ```

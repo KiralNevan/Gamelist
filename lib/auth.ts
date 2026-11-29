@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin } from "better-auth/plugins";
+import { mapGoogleProfile } from "@/lib/auth-google";
 import { generateUniqueUsername } from "@/lib/auth-username";
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
@@ -14,6 +15,7 @@ const googleProvider =
         google: {
           clientId: env.GOOGLE_CLIENT_ID,
           clientSecret: env.GOOGLE_CLIENT_SECRET,
+          mapProfileToUser: mapGoogleProfile,
         },
       }
     : undefined;
