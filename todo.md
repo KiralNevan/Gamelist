@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 3 — Catalog Backend
-- **Next task:** `B-34`
+- **Next task:** `B-36`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -262,19 +262,21 @@ Do not start Phase 9 until every item is checked:
   - Done when: ≥ 500 games exist and the top 100 popular titles are covered.
   - Evidence: 500 games, 500 distinct `rawgId`, 0 manual/null, 0 games without genres, 0 without platforms; top titles include GTA V, Witcher 3, Portal 2; Hades present.
 
-- [ ] **B-34 — Games query service.**
+- [x] **B-34 — Games query service.**
   - `lib/services/games.ts`: list/search/filter/sort/pagination, detail by slug.
   - Sort options: `popular` (`rawgAdded`), `rawg_rating` (`rawgRating`), `newest` (`releasedAt`), `name`.
   - Public queries always exclude `isHidden: true`.
   - Search uses `contains` + `mode: "insensitive"`; note pg_trgm as a future optimization.
   - Explicit `select`/`include`; no N+1 queries.
   - Done when: service used by tests returns correct results.
+  - Evidence: list/search/filter/sort/pagination, detail, community rating, review count, and filter options implemented; hidden games excluded; serializer converts Decimal/Date.
 
-- [ ] **B-35 — Query validation.**
+- [x] **B-35 — Query validation.**
   - Zod schema for `q`, `genre`, `platform`, `sort`, `page`.
   - Allowed sort values: `popular`, `rawg_rating`, `newest`, `name`.
   - Invalid values fall back safely or return a validation error.
   - Done when: schema tests pass.
+  - Evidence: 6 unit tests for normalization, defaults, invalid fallback, overlong query, repeated params, page size. 40 total tests pass.
 
 - [ ] **B-36 — Catalog integration tests.**
   - Search for a known title; genre/platform filters; each sort option; pagination.
@@ -734,4 +736,6 @@ B-30 — done 29 Nov 2026 — RAWG client with retry/timeout/throttle; 6 tests; 
 B-31 — done 29 Nov 2026 — RAWG mapper; 4 tests; 34 total tests pass.
 B-32 — done 29 Nov 2026 — import CLI idempotent; Hades imported twice as one row.
 B-33 — done 29 Nov 2026 — 500 games imported; 500 distinct rawgId; all have genres/platforms.
+B-34 — done 29 Nov 2026 — catalog query service with filters/sort/pagination/detail.
+B-35 — done 29 Nov 2026 — query validation; 6 tests; 40 total.
 ```
