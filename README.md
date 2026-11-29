@@ -2,7 +2,7 @@
 
 A "MyAnimeList for games": catalog, personal library, reviews, public profiles, statistics, and a small admin console.
 
-**Status:** Phase 0 — foundation. Backend-first build; the UI is intentionally minimal until the Backend Gate passes.
+**Status:** Phase 0 complete — foundation. Backend-first build; the UI is intentionally minimal until the Backend Gate passes.
 
 ## Stack
 
@@ -90,5 +90,7 @@ Host ports `5432` and `8080` are already used by other local projects. Do not st
 
 - `.env` is local and must never be committed.
 - Do not run `npm audit fix --force`: Prisma 7 pins a vulnerable `effect` version. The project overrides it to a patched release.
+- Cache Components is disabled for the MVP. The caching strategy is documented in `docs/architecture.md` §13.
+- Image hosts are allowlisted: `media.rawg.io` and `lh3.googleusercontent.com`.
 - The backend is built and tested before the frontend; see `todo.md`.
 - This project is a learning/portfolio build, not a production service yet.

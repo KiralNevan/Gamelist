@@ -11,8 +11,8 @@
 
 ## Current Focus
 
-- **Phase:** 0 — Foundation
-- **Next task:** `B-06`
+- **Phase:** 1 — Data Model
+- **Next task:** `B-10`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -98,18 +98,20 @@ Do not start Phase 9 until every item is checked:
   - Done when: missing `DATABASE_URL` produces a clear error; scripts resolve.
   - Evidence: `lib/validations/env.ts` + `lib/env.ts`; valid `.env` accepted, missing `DATABASE_URL` and production-without-Google rejected. Typecheck/lint pass; Vitest `--passWithNoTests` runs; Playwright dev dependency added.
 
-- [ ] **B-06 — Repository baseline.**
+- [x] **B-06 — Repository baseline.**
   - `git init`; create `chore/foundation` before the first commit.
   - `.gitignore` covers `.env*`, `generated/`, `.next/`, `node_modules/`, `playwright-report/`, `test-results/`.
   - README skeleton with setup steps.
   - Prettier + `.prettierrc`; ESLint remains clean.
   - Done when: first commit exists on a non-default branch; no secrets are staged.
+  - Evidence: repo initialized; first commit `84fad73` on `chore/foundation` (31 files); `.env`, `node_modules`, `generated`, `.next` ignored; format/typecheck/lint pass. No remote configured, so no PR yet.
 
-- [ ] **B-07 — Next.js configuration.**
+- [x] **B-07 — Next.js configuration.**
   - Disable Cache Components for the MVP: `cacheComponents: false`.
   - `images.remotePatterns` allowlisted for `media.rawg.io` and `lh3.googleusercontent.com`.
   - Never place secrets under `next.config.ts` `env`; those values are bundled to the client.
   - Done when: config is documented in README; build passes.
+  - Evidence: `cacheComponents: false`; RAWG/Google image hosts allowlisted; no secrets in config; `next build` and typecheck/lint pass.
 
 ---
 
@@ -696,4 +698,6 @@ B-02 — done 29 Nov 2026 — Prisma 7.10.1 + Better Auth 1.7.29 installed; audi
 B-03 — done 29 Nov 2026 — Postgres 17 healthy on host 5433; gamelist + gamelist_test created; Adminer on 8082.
 B-04 — done 29 Nov 2026 — Prisma 7.10.1 generate pass; adapter SELECT 1 returned ok.
 B-05 — done 29 Nov 2026 — env schema + scripts; missing DATABASE_URL and production-without-Google rejected; typecheck/lint/test script pass.
+B-06 — done 29 Nov 2026 — initial commit 84fad73 on chore/foundation; no secrets staged; format/typecheck/lint pass.
+B-07 — done 29 Nov 2026 — Cache Components off; image hosts allowlisted; next build/typecheck/lint pass. Phase 0 complete.
 ```
