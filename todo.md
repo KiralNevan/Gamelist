@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 3 — Catalog Backend
-- **Next task:** `B-32`
+- **Next task:** `B-33`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -247,13 +247,14 @@ Do not start Phase 9 until every item is checked:
   - Done when: mapper tests pass.
   - Evidence: mapper test covers list/detail mapping, dedupe, missing metadata, slug normalization, invalid dates; 4 tests. 34 total tests pass.
 
-- [ ] **B-32 — Import CLI.**
+- [x] **B-32 — Import CLI.**
   - `scripts/import-rawg.ts`.
   - `npm run import:rawg -- --popular=500` and `--query="Hades"`.
   - Idempotent upsert by `rawgId`; genres/platforms upserted and connected.
   - Create a Prisma client inside the script; do not import `lib/db.ts` because it is guarded by `server-only`.
   - Logs progress and a final summary; one failed game does not abort the run.
   - Done when: a small import runs twice without duplicates.
+  - Evidence: `--query="Hades"` ran twice; one row (`hades-2018`, RAWG 274755), 4 genres and 6 platforms connected. Genres/platforms are upserted by slug so the seed rows merge with RAWG IDs.
 
 - [ ] **B-33 — Import 500 popular games.**
   - Run the full import against the development database.
@@ -730,4 +731,5 @@ B-25 — done 29 Nov 2026 — 24 auth tests; Google URL/PKCE/profile mapping + b
 B-26 — done 29 Nov 2026 — Better Auth `check schema` passed; no follow-up migration needed.
 B-30 — done 29 Nov 2026 — RAWG client with retry/timeout/throttle; 6 tests; real key 200.
 B-31 — done 29 Nov 2026 — RAWG mapper; 4 tests; 34 total tests pass.
+B-32 — done 29 Nov 2026 — import CLI idempotent; Hades imported twice as one row.
 ```
