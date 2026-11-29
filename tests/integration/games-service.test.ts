@@ -138,8 +138,8 @@ afterAll(async () => {
 
 describe("catalog query service", () => {
   it("paginates visible games", async () => {
-    const firstPage = await listGames(parseGameListQuery({}));
-    const secondPage = await listGames(parseGameListQuery({ page: "2" }));
+    const firstPage = await listGames(parseGameListQuery({ q: "Test Catalog" }));
+    const secondPage = await listGames(parseGameListQuery({ q: "Test Catalog", page: "2" }));
 
     expect(firstPage.total).toBe(25);
     expect(firstPage.pageSize).toBe(24);
@@ -156,18 +156,20 @@ describe("catalog query service", () => {
   });
 
   it("filters by genre and platform and excludes hidden games", async () => {
-    const action = await listGames(parseGameListQuery({ genre: actionSlug }));
-    const switchGames = await listGames(parseGameListQuery({ platform: switchSlug }));
+    const action = await listGames(parseGameListQuery({ q: "Test Catalog", genre: actionSlug }));
+    const switchGames = await listGames(
+      parseGameListQuery({ q: "Test Catalog", platform: switchSlug }),
+    );
 
     expect(action.total).toBe(12);
     expect(switchGames.total).toBe(13);
   });
 
   it("sorts by every supported option", async () => {
-    const popular = await listGames(parseGameListQuery({ sort: "popular" }));
-    const rating = await listGames(parseGameListQuery({ sort: "rawg_rating" }));
-    const newest = await listGames(parseGameListQuery({ sort: "newest" }));
-    const name = await listGames(parseGameListQuery({ sort: "name" }));
+    const popular = await listGames(parseGameListQuery({ q: "Test Catalog", sort: "popular" }));
+    const rating = await listGames(parseGameListQuery({ q: "Test Catalog", sort: "rawg_rating" }));
+    const newest = await listGames(parseGameListQuery({ q: "Test Catalog", sort: "newest" }));
+    const name = await listGames(parseGameListQuery({ q: "Test Catalog", sort: "name" }));
 
     expect(popular.items[0]?.name).toBe("Test Catalog Game 25");
     expect(rating.items[0]?.name).toBe("Test Catalog Game 04");

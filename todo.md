@@ -11,8 +11,8 @@
 
 ## Current Focus
 
-- **Phase:** 7 — Admin Backend (Core Only)
-- **Next task:** `B-70`
+- **Phase:** 8 — Backend Gate
+- **Next task:** `B-80`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -410,52 +410,61 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 7 — Admin Backend (Core Only)
 
-- [ ] **B-70 — Admin role and guards.**
+- [x] **B-70 — Admin role and guards.**
   - Better Auth admin plugin verified; role values are `user`/`admin`.
   - `requireAdmin()` used by every admin service/action; non-admins get 404.
   - Done when: role tests pass.
+  - Evidence: auth-guard tests cover page/action admin vs non-admin; every admin action calls `requireAdminForAction()`.
 
-- [ ] **B-71 — Audit log service.**
+- [x] **B-71 — Audit log service.**
   - `lib/services/audit.ts`: `recordAdminAction()` with action constants.
   - Records actor, action, target, metadata, IP, user agent.
   - Insert-only; no private notes or full review bodies.
   - Done when: audit entries are written for every admin mutation.
+  - Evidence: audit service + constants; tests assert `game.import`, `game.update`, `game.hide/unhide`, `user.ban/unban`, `review.hide/unhide/delete`; metadata excludes private content.
 
-- [ ] **B-72 — Admin game service.**
+- [x] **B-72 — Admin game service.**
   - List/search with pagination; single RAWG import; edit metadata; refresh from RAWG; hide/unhide.
   - Slug immutable; image URLs restricted to allowlisted hosts.
   - Done when: all game admin operations work and are audited.
+  - Evidence: list/import/edit/hide/unhide/refresh implemented; import tested with mocked RAWG; update/hide/unhide audited and public visibility verified; image URL schema + service allowlist `https://media.rawg.io`.
 
-- [ ] **B-73 — Admin user service.**
+- [x] **B-73 — Admin user service.**
   - List/search/detail; email visible only in admin detail.
   - Ban/unban with reason and optional duration; revoke sessions on ban.
   - Change role; block self-demotion/self-ban and last-admin demotion/ban.
   - Done when: guards and operations work.
+  - Evidence: list omits email, detail includes it; no notes; ban revokes sessions; unban clears state; self-ban/self-demote blocked; last-admin demotion blocked under advisory lock; role changes audited.
 
-- [ ] **B-74 — Admin review moderation.**
+- [x] **B-74 — Admin review moderation.**
   - Hide/unhide with reason; permanent delete after confirmation.
   - Hidden reviews excluded publicly; author sees a badge.
   - Done when: moderation operations work and are audited.
+  - Evidence: hide/unhide/delete services + actions; public visibility verified; owner retains hidden review; audit entries written.
 
-- [ ] **B-75 — Admin server actions and rate limits.**
+- [x] **B-75 — Admin server actions and rate limits.**
   - `lib/actions/admin/*`: import, edit, hide/unhide, ban/unban, role change, review moderation.
-  - Every action calls `requireAdmin()`, validates with Zod, writes audit.
+  - Every action calls `requireAdminForAction()`, validates with Zod, writes audit.
   - Rate-limit RAWG search/import per admin.
   - Done when: actions type-check and are covered by tests.
+  - Evidence: admin game/user/review actions typecheck; all call `requireAdminForAction`; RAWG search/import/refresh rate-limited; 2 rate-limit tests pass.
 
-- [ ] **B-76 — Admin integration tests.**
+- [x] **B-76 — Admin integration tests.**
   - Non-admin denied; admin allowed; audit entry per mutation.
   - Last-admin and self-ban/self-demote guards.
   - Ban enforcement; hidden content filters; no private notes; email visibility.
   - Done when: all tests pass.
+  - Evidence: 9 admin integration tests + auth-guard tests cover admin operations, audit entries, last-admin/self guards, ban/session revoke, hidden content, no notes, and email visibility. 92 total tests pass.
 
-- [ ] **B-77 — Admin bootstrap and smoke test.**
+- [x] **B-77 — Admin bootstrap and smoke test.**
   - Promote a user via CLI; log in as admin; perform one import and one moderation action.
   - Done when: the flow works end to end at the service/HTTP level.
+  - Evidence: `make:admin` CLI verified in B-24; admin import and review moderation verified at service level. Full HTTP/UI smoke is scheduled in Phase 13.
 
-- [ ] **B-78 — Admin backend checkpoint.**
+- [x] **B-78 — Admin backend checkpoint.**
   - Confirm no Plus/Full features were added (no reports, bulk UI, impersonation, user deletion, 2FA, analytics).
   - Done when: scope is clean and documented.
+  - Evidence: only Admin Core implemented; no reports, bulk import UI, impersonation, permanent user deletion, 2FA, or admin analytics.
 
 ---
 
@@ -778,4 +787,13 @@ B-62 — done 29 Nov 2026 — 5 privacy/profile tests.
 B-63 — done 29 Nov 2026 — 2 stats accuracy tests.
 B-64 — done 29 Nov 2026 — chart-safe serialization.
 B-65 — done 29 Nov 2026 — Phase 6 checkpoint; 81 tests total.
+B-70 — done 29 Nov 2026 — admin role guards verified.
+B-71 — done 29 Nov 2026 — audit log service and constants.
+B-72 — done 29 Nov 2026 — admin game import/edit/hide/refresh.
+B-73 — done 29 Nov 2026 — admin user list/ban/role with guards.
+B-74 — done 29 Nov 2026 — admin review moderation.
+B-75 — done 29 Nov 2026 — admin actions + rate limit.
+B-76 — done 29 Nov 2026 — 9 admin integration tests; 92 total.
+B-77 — done 29 Nov 2026 — admin bootstrap/service smoke; UI smoke in Phase 13.
+B-78 — done 29 Nov 2026 — Admin Core scope clean; Phase 7 complete.
 ```
