@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 1 — Data Model
-- **Next task:** `B-11`
+- **Next task:** `B-12`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -132,12 +132,13 @@ Do not start Phase 9 until every item is checked:
   - Done when: `npx prisma validate` passes.
   - Evidence: schema valid and formatted; Prisma Client generated; typecheck/lint pass. Better Auth table compatibility is verified against the CLI in B-26.
 
-- [ ] **B-11 — Initial migration and database constraints.**
+- [x] **B-11 — Initial migration and database constraints.**
   - Run `npx prisma migrate dev --name init`.
   - Add check constraints: rating 1–10; hours played ≥ 0.
   - Add length checks: username 3–30; review title ≤ 120; review body 20–5000; notes ≤ 2000; bio ≤ 500.
   - Normalize email/username to lowercase before persistence; verify uniqueness behavior.
   - Done when: migration applies cleanly; constraints reject invalid rows.
+  - Evidence: migration `20261129094351_init` applied; 14 check constraints present; invalid username and rating 11 rejected; test transaction rolled back with 0 rows remaining.
 
 - [ ] **B-12 — Test database workflow.**
   - `.env.test` points to `gamelist_test`.
@@ -702,4 +703,5 @@ B-05 — done 29 Nov 2026 — env schema + scripts; missing DATABASE_URL and pro
 B-06 — done 29 Nov 2026 — initial commit 84fad73 on chore/foundation; no secrets staged; format/typecheck/lint pass.
 B-07 — done 29 Nov 2026 — Cache Components off; image hosts allowlisted; next build/typecheck/lint pass. Phase 0 complete.
 B-10 — done 29 Nov 2026 — full Prisma schema valid; generated client; typecheck/lint pass.
+B-11 — done 29 Nov 2026 — initial migration applied; 14 check constraints; invalid username/rating rejected.
 ```
