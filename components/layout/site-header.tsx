@@ -1,8 +1,7 @@
-import Link from "next/link";
+import { AuthMenu } from "@/components/auth/auth-menu";
 import { BrandLogo } from "@/components/brand/brand-logo";
 import { MainNav } from "@/components/layout/main-nav";
 import { MobileNav } from "@/components/layout/mobile-nav";
-import { Button } from "@/components/ui/button";
 
 export function SiteHeader() {
   return (
@@ -13,13 +12,8 @@ export function SiteHeader() {
           <MainNav />
         </div>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/login">Log in</Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link href="/register">Sign up</Link>
-          </Button>
+        <div className="hidden md:block">
+          <AuthMenu />
         </div>
 
         <MobileNav />

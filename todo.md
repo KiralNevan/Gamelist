@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 9 — Frontend Foundation
-- **Next task:** `F-02`
+- **Next task:** `F-03`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -523,10 +523,11 @@ Do not start Phase 9 until every item is checked:
   - Done when: layout renders at 360px, 768px, and 1280px.
   - Evidence: shadcn/ui initialized; dark lime-accent theme; brand logo, desktop/mobile nav, footer, landing shell. Screenshots verified at 1280, 768, and 390; build/typecheck/lint pass. Session-aware user menu is completed with auth in F-02.
 
-- [ ] **F-02 — Auth pages.**
+- [x] **F-02 — Auth pages.**
   - `/login`, `/register`, auth client, error states, `next` redirect.
   - "Continue with Google" button on both pages; safe OAuth error messages; button hidden when Google is not configured.
   - Done when: register → login → logout works with password and Google in the browser.
+  - Evidence: Better Auth client + split auth layout; safe `next` redirects; login/register forms with inline errors; Google button rendered; session-aware header/mobile menu with logout. Playwright register → logout → login passed with no console errors. Real Google consent remains F-53A.
 
 - [ ] **F-03 — Settings page.**
   - Profile form, password change, email read-only, logout.
@@ -812,4 +813,5 @@ B-84 — done 29 Nov 2026 — backend contracts documented in docs/backend-contr
 B-85 — done 29 Nov 2026 — user approved Backend Gate.
 B-86 — done 29 Nov 2026 — backend scope frozen; 92 tests green. Phase 8 complete.
 F-01 — done 29 Nov 2026 — shadcn/dark shell, header/footer, responsive 1280/768/390.
+F-02 — done 29 Nov 2026 — auth pages, Google button, session menu; Playwright auth flow passed.
 ```
