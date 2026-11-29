@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 3 — Catalog Backend
-- **Next task:** `B-30`
+- **Next task:** `B-32`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -234,16 +234,18 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 3 — Catalog Backend
 
-- [ ] **B-30 — RAWG client.**
+- [x] **B-30 — RAWG client.**
   - `lib/rawg/client.ts`: fetch popular games, search, and game detail.
   - Timeout, retry on 429/5xx, respect `Retry-After`, delay between requests.
   - `RAWG_API_KEY` stays server-only.
   - Done when: client calls succeed with a real key; failures are surfaced clearly.
+  - Evidence: `client-core.ts` + server-only `client.ts`; 6 client tests cover pagination, search, detail, 429 retry, invalid key, network retry. Real RAWG key returned 200/901,602 games.
 
-- [ ] **B-31 — RAWG mapper and unit tests.**
+- [x] **B-31 — RAWG mapper and unit tests.**
   - `lib/rawg/mapper.ts` normalizes slugs, genres, platforms, images, release date, ratings, popularity, screenshots.
   - Unit tests use JSON fixtures.
   - Done when: mapper tests pass.
+  - Evidence: mapper test covers list/detail mapping, dedupe, missing metadata, slug normalization, invalid dates; 4 tests. 34 total tests pass.
 
 - [ ] **B-32 — Import CLI.**
   - `scripts/import-rawg.ts`.
@@ -726,4 +728,6 @@ B-23 — done 29 Nov 2026 — safe email auth + username hook; 9 auth tests; 20 
 B-24 — done 29 Nov 2026 — make-admin idempotent; unknown email rejected; temp admin cleaned up.
 B-25 — done 29 Nov 2026 — 24 auth tests; Google URL/PKCE/profile mapping + banned sign-in covered.
 B-26 — done 29 Nov 2026 — Better Auth `check schema` passed; no follow-up migration needed.
+B-30 — done 29 Nov 2026 — RAWG client with retry/timeout/throttle; 6 tests; real key 200.
+B-31 — done 29 Nov 2026 — RAWG mapper; 4 tests; 34 total tests pass.
 ```
