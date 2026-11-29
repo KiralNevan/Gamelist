@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 2 — Authentication Backend
-- **Next task:** `B-23`
+- **Next task:** `B-23A`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -187,11 +187,12 @@ Do not start Phase 9 until every item is checked:
   - Done when: helpers are covered by tests.
   - Evidence: `lib/errors.ts` AppError taxonomy + `lib/auth-guard.ts`; 9 guard tests pass (11 total). Typecheck/lint/test green.
 
-- [ ] **B-23 — Registration, login, logout, and username rules.**
+- [x] **B-23 — Registration, login, logout, and username rules.**
   - Public registration always creates `user`; role is never accepted from input.
   - Username is unique, 3–30 chars, letters/numbers/underscore.
   - Duplicate email/username errors are mapped to safe, user-friendly messages.
   - Done when: HTTP-level auth tests pass.
+  - Evidence: Better Auth endpoint + `databaseHooks` force `role=user`/`banned=false`, validate/generate/normalize usernames, duplicate username 409, weak/invalid input 4xx, session login/logout works. 9 auth tests; 20 total.
 
 - [ ] **B-23A — Google OAuth backend.**
   - Google Cloud OAuth client (Web), consent screen, scopes `openid`/`email`/`profile`, test users.
@@ -716,4 +717,5 @@ B-14 — done 29 Nov 2026 — 27 indexes + check constraints verified; full Phas
 B-20 — done 29 Nov 2026 — Better Auth config initializes; typecheck/lint/test pass.
 B-21 — done 29 Nov 2026 — auth route live; Google OAuth URL verified with exact redirect, scopes, state, PKCE.
 B-22 — done 29 Nov 2026 — page/action auth guards + AppError; 9 guard tests pass; ban revocation deferred to B-73.
+B-23 — done 29 Nov 2026 — safe email auth + username hook; 9 auth tests; 20 total.
 ```
