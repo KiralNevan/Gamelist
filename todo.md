@@ -11,8 +11,8 @@
 
 ## Current Focus
 
-- **Phase:** 5 — Review Backend
-- **Next task:** `B-50`
+- **Phase:** 6 — Statistics & Public Profile Backend
+- **Next task:** `B-60`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -336,32 +336,38 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 5 — Review Backend
 
-- [ ] **B-50 — Review service.**
+- [x] **B-50 — Review service.**
   - `lib/services/reviews.ts`: create, update, delete, list by game, list by user.
   - One review per user+game; edit goes to the existing review.
   - Hidden reviews excluded from public lists; authors can see their own hidden review.
   - Done when: service functions are implemented and typed.
+  - Evidence: CRUD, public game reviews, owner/user reviews, owner edit form lookup, rating mapping, hidden visibility, ownership checks.
 
-- [ ] **B-51 — Review validation.**
+- [x] **B-51 — Review validation.**
   - Title ≤ 120 chars; body 20–5000 chars; spoiler boolean.
   - Done when: schema tests pass.
+  - Evidence: 4 validation tests cover empty title, body length, title length, update input, and review IDs.
 
-- [ ] **B-52 — Review server actions.**
+- [x] **B-52 — Review server actions.**
   - `lib/actions/reviews.ts`: create, update, delete.
   - Require user; verify ownership; revalidate game and profile paths.
   - Done when: actions type-check and ownership tests pass.
+  - Evidence: actions use `toActionResult`, `requireUserForAction`, Zod, and revalidate game/profile. Typecheck/lint pass.
 
-- [ ] **B-53 — Public review queries.**
+- [x] **B-53 — Public review queries.**
   - Paginated 10 per page; newest first; include author name and rating.
   - Exclude hidden reviews for non-owners.
   - Done when: query tests cover visibility rules.
+  - Evidence: public list excludes hidden; owner list includes hidden with badge; other viewers do not; ratings included from library entries.
 
-- [ ] **B-54 — Review integration tests.**
+- [x] **B-54 — Review integration tests.**
   - CRUD, unique constraint, IDOR, validation, spoiler flag, hidden visibility.
   - Done when: all tests pass.
+  - Evidence: 7 review integration tests cover create/list, duplicate conflict, update/delete ownership, hidden visibility, hidden game rejection, and multi-reviewer ratings. 74 total tests pass.
 
-- [ ] **B-55 — Review backend checkpoint.**
+- [x] **B-55 — Review backend checkpoint.**
   - Done when: the user can create/edit/delete a review through services.
+  - Evidence: review service tests exercise create/edit/delete; Prisma Studio remains available for manual inspection.
 
 ---
 
@@ -754,4 +760,10 @@ B-42 — done 29 Nov 2026 — library actions with auth/revalidation.
 B-43 — done 29 Nov 2026 — IDOR protections tested.
 B-44 — done 29 Nov 2026 — 8 library integration tests; 63 total.
 B-45 — done 29 Nov 2026 — Phase 4 library checkpoint complete.
+B-50 — done 29 Nov 2026 — review service with hidden visibility and ownership.
+B-51 — done 29 Nov 2026 — review validation; 4 tests.
+B-52 — done 29 Nov 2026 — review actions with auth/revalidation.
+B-53 — done 29 Nov 2026 — public/owner review queries and ratings.
+B-54 — done 29 Nov 2026 — 7 review integration tests; 74 total.
+B-55 — done 29 Nov 2026 — Phase 5 review checkpoint complete.
 ```
