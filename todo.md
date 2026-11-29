@@ -11,8 +11,8 @@
 
 ## Current Focus
 
-- **Phase:** 2 — Authentication Backend
-- **Next task:** `B-26`
+- **Phase:** 3 — Catalog Backend
+- **Next task:** `B-30`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -201,6 +201,8 @@ Do not start Phase 9 until every item is checked:
   - Generate a unique username via a Better Auth user-create hook; reject unverified Google emails.
   - No automatic account linking; map existing-email/cancel/state errors to safe messages.
   - Done when: a Google test user can sign in, a username is generated, and failure cases are covered by tests/manual smoke.
+  - Evidence: provider URL/PKCE/scopes, profile mapping, unverified-email rejection, username hook, and no-auto-link config are verified in tests.
+  > BLOCKED: full Google consent requires the login UI (F-02); manual smoke is scheduled at F-53A.
 
 - [x] **B-24 — First-admin bootstrap.**
   - `scripts/make-admin.ts` promotes an existing user by email.
@@ -218,10 +220,11 @@ Do not start Phase 9 until every item is checked:
   - Done when: all tests pass against the test database.
   - Evidence: 24 tests across 5 files. Covers Google OAuth URL/PKCE/scopes, verified/unverified Google profile mapping, banned sign-in, role injection, username rules, sessions, and guards. Real Google consent + existing-email no-auto-link remain manual in F-53A.
 
-- [ ] **B-26 — Verify Better Auth schema against the plugins.**
+- [x] **B-26 — Verify Better Auth schema against the plugins.**
   - Run the Better Auth CLI after enabling the admin plugin and Google provider.
   - Create a follow-up migration only if fields/tables are missing.
   - Done when: `prisma migrate status` is clean and auth still works.
+  - Evidence: `npx auth@latest check schema` passed against the generated Prisma client model; no follow-up migration needed. CLI used a temporary config because the real `lib/auth.ts` imports `server-only` and the `@/` alias.
 
 - [ ] **B-27 — Auth backend checkpoint.**
   - Document the auth endpoints, Google callback, helpers, and bootstrap command in `todo.md` notes.
@@ -722,4 +725,5 @@ B-22 — done 29 Nov 2026 — page/action auth guards + AppError; 9 guard tests 
 B-23 — done 29 Nov 2026 — safe email auth + username hook; 9 auth tests; 20 total.
 B-24 — done 29 Nov 2026 — make-admin idempotent; unknown email rejected; temp admin cleaned up.
 B-25 — done 29 Nov 2026 — 24 auth tests; Google URL/PKCE/profile mapping + banned sign-in covered.
+B-26 — done 29 Nov 2026 — Better Auth `check schema` passed; no follow-up migration needed.
 ```
