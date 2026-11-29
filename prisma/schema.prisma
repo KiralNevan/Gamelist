@@ -6,3 +6,190 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum GameStatus {
+  PLAYING
+  COMPLETED
+  ON_HOLD
+  DROPPED
+  PLAN_TO_PLAY
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  username      String    @unique
+  bio           String?   @db.Text
+  role          String    @default("user")
+  banned        Boolean   @default(false)
+  banReason     String?   @db.Text
+  banExpires    DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+
+  sessions       Session[]
+  accounts       Account[]
+  libraryEntries LibraryEntry[]
+  reviews        Review[]
+  adminAuditLogs AdminAuditLog[]
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime @db.Timestamptz(3)
+  token          String   @unique
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+  ipAddress      String?
+  userAgent      String?  @db.Text
+  userId         String
+  impersonatedBy String?
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?   @db.Text
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String   @db.Text
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+}
+
+model Game {
+  id               String    @id @default(cuid())
+  rawgId           Int?      @unique
+  slug             String    @unique
+  name             String
+  description      String?   @db.Text
+  coverUrl         String?
+  backgroundUrl    String?
+  screenshots      String[]  @default([])
+  releasedAt       DateTime? @db.Date
+  metacritic       Int?
+  rawgRating       Decimal?  @db.Decimal(3, 2)
+  rawgRatingsCount Int       @default(0)
+  rawgAdded        Int       @default(0)
+  isHidden         Boolean   @default(false)
+  hiddenAt         DateTime? @db.Timestamptz(3)
+  hiddenById       String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
+
+  genres         Genre[]
+  platforms      Platform[]
+  libraryEntries LibraryEntry[]
+  reviews        Review[]
+
+  @@index([name])
+  @@index([rawgAdded(sort: Desc)])
+  @@index([releasedAt(sort: Desc)])
+  @@index([isHidden, rawgAdded(sort: Desc)])
+  @@index([isHidden, releasedAt(sort: Desc)])
+}
+
+model Genre {
+  id     String @id @default(cuid())
+  rawgId Int?   @unique
+  name   String
+  slug   String @unique
+  games  Game[]
+}
+
+model Platform {
+  id     String @id @default(cuid())
+  rawgId Int?   @unique
+  name   String
+  slug   String @unique
+  games  Game[]
+}
+
+model LibraryEntry {
+  id          String     @id @default(cuid())
+  userId      String
+  gameId      String
+  status      GameStatus
+  rating      Int?
+  hoursPlayed Decimal?   @db.Decimal(6, 1)
+  notes       String?    @db.Text
+  isFavorite  Boolean    @default(false)
+  startedAt   DateTime?  @db.Date
+  finishedAt  DateTime?  @db.Date
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameId])
+  @@index([userId, status])
+  @@index([gameId])
+}
+
+model Review {
+  id               String    @id @default(cuid())
+  userId           String
+  gameId           String
+  title            String?   @db.Text
+  body             String    @db.Text
+  containsSpoilers Boolean   @default(false)
+  isHidden         Boolean   @default(false)
+  hiddenAt         DateTime? @db.Timestamptz(3)
+  hiddenById       String?
+  moderationReason String?   @db.Text
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameId])
+  @@index([gameId, isHidden, createdAt(sort: Desc)])
+  @@index([userId])
+}
+
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  targetType String
+  targetId   String?
+  metadata   Json?    @db.JsonB
+  ipAddress  String?
+  userAgent  String?  @db.Text
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  admin User @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([adminId, createdAt(sort: Desc)])
+  @@index([targetType, targetId])
+  @@index([createdAt(sort: Desc)])
+}

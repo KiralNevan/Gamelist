@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 1 — Data Model
-- **Next task:** `B-10`
+- **Next task:** `B-11`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -117,7 +117,7 @@ Do not start Phase 9 until every item is checked:
 
 ## Phase 1 — Data Model
 
-- [ ] **B-10 — Define the full Prisma schema.**
+- [x] **B-10 — Define the full Prisma schema.**
   - Better Auth core tables: `User`, `Session`, `Account`, `Verification`.
   - App models: `Game`, `Genre`, `Platform`, `LibraryEntry`, `Review`, `AdminAuditLog`.
   - `GameStatus` enum: `PLAYING`, `COMPLETED`, `ON_HOLD`, `DROPPED`, `PLAN_TO_PLAY`.
@@ -130,6 +130,7 @@ Do not start Phase 9 until every item is checked:
   - `Review.title` uses `text` + a length check, not `VarChar`.
   - Add FK indexes for `Session.userId` and `Account.userId`.
   - Done when: `npx prisma validate` passes.
+  - Evidence: schema valid and formatted; Prisma Client generated; typecheck/lint pass. Better Auth table compatibility is verified against the CLI in B-26.
 
 - [ ] **B-11 — Initial migration and database constraints.**
   - Run `npx prisma migrate dev --name init`.
@@ -700,4 +701,5 @@ B-04 — done 29 Nov 2026 — Prisma 7.10.1 generate pass; adapter SELECT 1 retu
 B-05 — done 29 Nov 2026 — env schema + scripts; missing DATABASE_URL and production-without-Google rejected; typecheck/lint/test script pass.
 B-06 — done 29 Nov 2026 — initial commit 84fad73 on chore/foundation; no secrets staged; format/typecheck/lint pass.
 B-07 — done 29 Nov 2026 — Cache Components off; image hosts allowlisted; next build/typecheck/lint pass. Phase 0 complete.
+B-10 — done 29 Nov 2026 — full Prisma schema valid; generated client; typecheck/lint pass.
 ```
