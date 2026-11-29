@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 9 — Frontend Foundation
-- **Next task:** `F-03`
+- **Next task:** `F-04`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -529,9 +529,10 @@ Do not start Phase 9 until every item is checked:
   - Done when: register → login → logout works with password and Google in the browser.
   - Evidence: Better Auth client + split auth layout; safe `next` redirects; login/register forms with inline errors; Google button rendered; session-aware header/mobile menu with logout. Playwright register → logout → login passed with no console errors. Real Google consent remains F-53A.
 
-- [ ] **F-03 — Settings page.**
+- [x] **F-03 — Settings page.**
   - Profile form, password change, email read-only, logout.
   - Done when: changes persist and validation errors are clear.
+  - Evidence: Playwright flow updated name/username/bio, rejected an invalid username, changed password, logged out, and logged in with the new password. Email is read-only; account card exposes logout. Persisted values verified after reload.
 
 - [ ] **F-04 — Route protection UX.**
   - Guest redirects for `/library`, `/settings`; logged-in redirects away from auth pages.
@@ -814,4 +815,5 @@ B-85 — done 29 Nov 2026 — user approved Backend Gate.
 B-86 — done 29 Nov 2026 — backend scope frozen; 92 tests green. Phase 8 complete.
 F-01 — done 29 Nov 2026 — shadcn/dark shell, header/footer, responsive 1280/768/390.
 F-02 — done 29 Nov 2026 — auth pages, Google button, session menu; Playwright auth flow passed.
+F-03 — done 29 Nov 2026 — settings/profile/password/logout; Playwright settings flow passed.
 ```
