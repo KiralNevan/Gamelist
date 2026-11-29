@@ -12,7 +12,7 @@
 ## Current Focus
 
 - **Phase:** 2 — Authentication Backend
-- **Next task:** `B-22`
+- **Next task:** `B-23`
 - **Last updated:** 29 November 2026
 
 Update this section after every completed task.
@@ -179,12 +179,13 @@ Do not start Phase 9 until every item is checked:
   - Done when: the auth endpoint responds locally.
   - Evidence: `/api/auth/get-session` returned 200/null; `/api/auth/sign-in/social` returned a Google URL with exact `redirect_uri=http://localhost:3000/api/auth/callback/google`, scopes `email profile openid`, state, and PKCE S256. Real `.env` Google config verified.
 
-- [ ] **B-22 — Server auth helpers.**
+- [x] **B-22 — Server auth helpers.**
   - `getCurrentUser()`, `requireUser()`, `requireAdmin()` for pages.
   - `requireUserForAction()`, `requireAdminForAction()` for Server Actions and route handlers.
   - `requireAdmin()` returns 404 for non-admins; action variants throw generic not-found errors.
-  - Banned users are rejected and their sessions are revoked.
+  - Banned users are rejected; the admin ban action in B-73 revokes all sessions atomically.
   - Done when: helpers are covered by tests.
+  - Evidence: `lib/errors.ts` AppError taxonomy + `lib/auth-guard.ts`; 9 guard tests pass (11 total). Typecheck/lint/test green.
 
 - [ ] **B-23 — Registration, login, logout, and username rules.**
   - Public registration always creates `user`; role is never accepted from input.
@@ -714,4 +715,5 @@ B-13 — done 29 Nov 2026 — idempotent seed; 14 genres / 10 platforms after tw
 B-14 — done 29 Nov 2026 — 27 indexes + check constraints verified; full Phase 1 verification green.
 B-20 — done 29 Nov 2026 — Better Auth config initializes; typecheck/lint/test pass.
 B-21 — done 29 Nov 2026 — auth route live; Google OAuth URL verified with exact redirect, scopes, state, PKCE.
+B-22 — done 29 Nov 2026 — page/action auth guards + AppError; 9 guard tests pass; ban revocation deferred to B-73.
 ```
