@@ -1,10 +1,15 @@
 # GameList
 
-A “MyAnimeList for games”: browse a catalog, track your library, rate and
-review games, share a public profile, and manage the community from a small
-Admin Core console.
+GameList is a web app for keeping your gaming journey in one place — the games
+you are playing, have completed, put on hold, dropped, or plan to play next.
+Browse a catalog, add games to a personal library, rate them from 1–10, log
+hours played, write reviews, and share a public profile with your statistics.
 
-The MVP is a single Next.js application. Catalog data comes from RAWG and is
+Sign in with email/password or Google. An Admin Core console gives a trusted
+operator a safe way to manage the catalog, moderate reviews, manage users, and
+review an audit trail.
+
+The app is a single Next.js application. Catalog data comes from RAWG and is
 stored locally; the app does not call RAWG for normal browsing.
 
 ## Status
